@@ -1,0 +1,37 @@
+package com.game.fresnel.model;
+
+/**
+ * Optical and structural element types placed on a Clepsydra chamber grid.
+ */
+public enum ElementType {
+    EMITTER,
+    RECEIVER,
+    MIRROR,
+    SPLITTER,
+    PRISM,
+    FRESNEL_LENS,
+    RESONANCE_NODE,
+    OBSTACLE,
+    FLOATING_PLATFORM,
+    UNDERWATER_SWITCH,
+    BUBBLE_OBSTACLE,
+    TIMED_SWITCH,
+    HAZARD_ZONE,
+    ICE_PRISM,
+    ICE_BLOCK,
+    ENV_SWITCH,
+    SECRET_PASSAGE,
+    BONUS_RELIC,
+    CLOCKWORK_GEAR,
+    MECH_SWITCH,
+    GRAVITY_ZONE,
+    SUSPENDED_PLATFORM,
+    MOVING_PRISM,
+    PHANTOM_ILLUSION,
+    HIDDEN_OPTIC,
+    VANISHING_PLATFORM,
+    COOLING_VALVE,
+    DISTORTION_LENS,
+    ROTATING_RECEIVER,
+    CENTRAL_BEACON
+}

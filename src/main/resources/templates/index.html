@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${gameTitle}">Fresnel Clepsydra</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/clepsydra-emblem.svg}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<!-- Persistent Coastal Lighthouse Backdrop -->
+<canvas id="coastalBackdrop" class="coastal-backdrop" aria-hidden="true"></canvas>
+<div class="cinematic-vignette" aria-hidden="true"></div>
+<div class="fog-veil" aria-hidden="true"></div>
+
+<div class="screen-viewport">
+    <!-- 1. MAIN MENU SCREEN -->
+    <main id="mainMenuScreen" data-screen="main-menu" class="game-screen title-screen is-active" aria-hidden="false">
+        <header class="title-topbar">
+            <div class="crest-chip">
+                <img th:src="@{/images/clepsydra-emblem.svg}" alt="Fresnel Clepsydra Crest" class="crest-icon">
+                <span class="crest-label">Keeper's Watch &bull; <span th:text="${chamberCount}">5</span> Chambers</span>
+            </div>
+            <button id="quickMuteBtn" class="hud-icon-btn" type="button" aria-pressed="false" title="Toggle Sound">
+                <span id="quickMuteText">Sound: On</span>
+            </button>
+        </header>
+
+        <section class="title-stage" aria-label="Fresnel Clepsydra Main Menu">
+            <div class="title-hero">
+                <p class="title-eyebrow">Horological Optics Puzzle</p>
+                <h1 class="game-title">FRESNEL CLEPSYDRA</h1>
+                <p class="title-tagline">
+                    Harness the coastal lantern's stepped beam. Align brass mirrors and prisms before the water clock runs dry.
+                </p>
+            </div>
+
+            <nav class="menu-stack" aria-label="Primary Game Menu">
+                <button id="playGameBtn" class="menu-btn menu-btn-primary" type="button">
+                    <span class="menu-btn-accent" aria-hidden="true"></span>
+                    <span class="menu-btn-text">PLAY GAME</span>
+                    <span class="menu-btn-meta" id="playBtnMeta">Enter Chamber I</span>
+                </button>
+
+                <button id="levelsBtn" class="menu-btn" type="button">
+                    <span class="menu-btn-accent" aria-hidden="true"></span>
+                    <span class="menu-btn-text">LEVELS</span>
+                    <span class="menu-btn-meta">Chambers &amp; Scores</span>
+                </button>
+
+                <button id="instructionsBtn" class="menu-btn" type="button">
+                    <span class="menu-btn-accent" aria-hidden="true"></span>
+                    <span class="menu-btn-text">INSTRUCTIONS</span>
+                    <span class="menu-btn-meta">Optical Manual</span>
+                </button>
+
+                <button id="settingsBtn" class="menu-btn" type="button">
+                    <span class="menu-btn-accent" aria-hidden="true"></span>
+                    <span class="menu-btn-text">SETTINGS</span>
+                    <span class="menu-btn-meta">Audio &amp; Atmosphere</span>
+                </button>
+
+                <button id="aboutBtn" class="menu-btn" type="button">
+                    <span class="menu-btn-accent" aria-hidden="true"></span>
+                    <span class="menu-btn-text">ABOUT</span>
+                    <span class="menu-btn-meta">Lore &amp; Credits</span>
+                </button>
+            </nav>
+        </section>
+
+        <footer class="title-footer">
+            <span>Beacon Calibration Suite v1.0</span>
+            <span class="footer-sep">&bull;</span>
+            <span>Java 21 &amp; Spring Boot</span>
+        </footer>
+    </main>
+
+    <!-- 2. LEVEL SELECTION SCREEN -->
+    <section id="levelSelectScreen" data-screen="level-select" class="game-screen subpage-screen" aria-hidden="true">
+        <div class="subpage-shell">
+            <header class="subpage-header">
+                <div>
+                    <p class="title-eyebrow">Beacon Chambers</p>
+                    <h2 class="subpage-title">Level Selection</h2>
+                </div>
+                <div class="subpage-actions">
+                    <button id="levelSelectPlayNextBtn" class="btn btn-primary" type="button">Play Next</button>
+                    <button class="btn btn-ghost" data-nav-back="main-menu" type="button">Back</button>
+                </div>
+            </header>
+
+            <div class="level-select-grid">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>Optical Chambers</h3>
+                        <span id="campaignProgressBadge" class="badge">0 / 5 Calibrated</span>
+                    </div>
+                    <div id="chamberCards" class="chamber-grid">
+                        <p class="loading-note">Loading chambers...</p>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>Hall of Horology</h3>
+                        <button id="refreshScoresBtn" class="btn-link" type="button">Refresh</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="score-table">
+                            <thead>
+                            <tr>
+                                <th>Horologist</th>
+                                <th>Chamber</th>
+                                <th>Score</th>
+                                <th>Water Left</th>
+                            </tr>
+                            </thead>
+                            <tbody id="homeLeaderboardBody">
+                            <tr>
+                                <td colspan="4" class="loading-note">Loading records...</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. GAMEPLAY SCREEN -->
+    <section id="gameplayScreen" data-screen="gameplay" class="game-screen game-shell" aria-hidden="true">
+        <header class="game-topbar">
+            <div class="brand-compact" id="brandMenuBtn" role="button" tabindex="0">
+                <img th:src="@{/images/clepsydra-emblem.svg}" alt="Fresnel Clepsydra Crest" class="crest-icon">
+                <div>
+                    <span class="compact-title">FRESNEL CLEPSYDRA</span>
+                    <span class="compact-sub">Keeper's Calibration Deck</span>
+                </div>
+            </div>
+            <div class="game-top-actions">
+                <button id="hudHintBtn" class="btn btn-secondary" type="button" title="Toggle Level Hint (H)">Hint</button>
+                <button id="pauseGameBtn" class="btn btn-primary" type="button">Pause (Esc)</button>
+                <button id="hudRestartBtn" class="btn btn-secondary" type="button" title="Restart Current Level (R)">Restart (R)</button>
+                <button id="inGameLevelsBtn" class="btn btn-secondary" type="button">Levels</button>
+                <button id="inGameGuideBtn" class="btn btn-secondary" type="button">Instructions</button>
+                <button id="inGameSettingsBtn" class="btn btn-secondary" type="button">Settings</button>
+                <button id="backHomeBtn" class="btn btn-ghost" type="button">Main Menu</button>
+            </div>
+        </header>
+
+        <!-- NON-OBSTRUCTIVE TOP HUD STRIP & LEVEL PROGRESS -->
+        <section class="hud-strip-wrap" aria-label="Gameplay Status HUD">
+            <div class="hud-strip">
+                <div class="hud-cell">
+                    <span class="hud-label">Level</span>
+                    <strong id="hudLevelNumber" class="hud-value">1 / 15</strong>
+                </div>
+                <div class="hud-cell hud-cell-wide">
+                    <span class="hud-label">Chamber Name</span>
+                    <strong id="hudLevelName" class="hud-value hud-title-text">First Refraction</strong>
+                </div>
+                <div class="hud-cell">
+                    <span class="hud-label">Timer</span>
+                    <strong id="hudTimerReadout" class="hud-value mono-readout">01:30</strong>
+                </div>
+                <div class="hud-cell">
+                    <span class="hud-label">Score</span>
+                    <strong id="hudScoreReadout" class="hud-value hud-gold">2,050</strong>
+                </div>
+                <div class="hud-cell">
+                    <span class="hud-label">Prism Alignment</span>
+                    <strong id="hudPrismAlignment" class="hud-value status-pill pending">0 / 1</strong>
+                </div>
+                <div class="hud-cell">
+                    <span class="hud-label">Attempts</span>
+                    <strong id="hudAttemptsReadout" class="hud-value mono-readout">#1</strong>
+                </div>
+            </div>
+            <div class="level-progress-bar" aria-label="15-Level Campaign Progress">
+                <div class="progress-meta">
+                    <span>Campaign Progress</span>
+                    <span id="hudProgressPercent" class="mono-readout">0% (0 / 15)</span>
+                </div>
+                <div id="levelProgressDots" class="progress-dots"></div>
+            </div>
+        </section>
+
+        <div class="game-layout">
+            <div id="boardStagePanel" class="board-stage panel">
+                <div class="stage-bar">
+                    <div>
+                        <span id="chamberBadge" class="badge">Chamber 1</span>
+                        <span id="environmentBadge" class="badge badge-biome">Twilight Calm</span>
+                        <h2 id="chamberTitle">First Refraction</h2>
+                        <p id="chamberSubtitle" class="stage-sub">Align the brass mirror before the reservoir empties.</p>
+                    </div>
+                    <div class="stage-controls">
+                        <button id="cycleOpticBtn" class="btn btn-secondary" type="button" title="Select Next Mechanism (Tab)">Next Optic (Tab)</button>
+                        <button id="rotateCcwBtn" class="btn btn-secondary" type="button" disabled title="Rotate Counter-Clockwise (Q)">&#x21BA; CCW (Q)</button>
+                        <button id="rotateSelectedBtn" class="btn btn-secondary" type="button" disabled title="Activate or Rotate Selected (Space / E)">Activate (Space/E)</button>
+                        <button id="resetChamberBtn" class="btn btn-secondary" type="button" title="Restart Current Level (R)">Restart (R)</button>
+                    </div>
+                </div>
+
+                <div id="tutorialGuideCard" class="tutorial-guide-card hidden" aria-label="Level 1 Tutorial Instructions">
+                    <div class="tutorial-guide-title">Tutorial: Awakening the Lighthouse</div>
+                    <ol class="tutorial-steps">
+                        <li id="tutStepOptics">Click the Brass Mirror at (5, 2) and press <kbd>Space</kbd> or <kbd>E</kbd> to direct the beam to <strong>FINISH</strong>.</li>
+                        <li id="tutStepWater">Open <strong>Siphon A &rarr; B</strong> (click the valve or <strong>CLOSED</strong> button) to match Vessel A &amp; B at <strong>50 / 100</strong>.</li>
+                        <li id="tutStepGate">Watch the <strong>Harbor Gate</strong> open when both vessels match their targets!</li>
+                    </ol>
+                </div>
+
+                <div id="selectionBanner" class="selection-banner" aria-live="polite">
+                    Click an object or use Arrow keys to select. Drag movable lenses to reposition.
+                </div>
+
+                <div class="canvas-wrapper">
+                    <canvas id="clepsydraCanvas" width="640" height="480" aria-label="Fresnel Clepsydra Optical Board"></canvas>
+                </div>
+
+                <div id="touchActionBar" class="touch-action-bar" aria-label="Touch Controls">
+                    <button id="touchPrevBtn" class="btn btn-secondary" type="button">&#9664; Prev</button>
+                    <button id="touchNextBtn" class="btn btn-secondary" type="button">Next &#9654;</button>
+                    <button id="touchActivateBtn" class="btn btn-primary" type="button">Activate</button>
+                    <button id="touchCcwBtn" class="btn btn-secondary" type="button">&#x21BA; CCW</button>
+                    <button id="touchRestartBtn" class="btn btn-ghost" type="button">Restart</button>
+                </div>
+
+                <div class="board-footer">
+                    <span><kbd>Click</kbd> Select &bull; <kbd>Drag</kbd> Move &bull; <kbd>Arrows</kbd> Navigate &bull; <kbd>Space</kbd>/<kbd>E</kbd> Activate &bull; <kbd>R</kbd> Restart &bull; <kbd>Esc</kbd> Pause</span>
+                </div>
+
+                <div class="water-deck">
+                    <div class="water-deck-header">
+                        <div>
+                            <span class="badge badge-biome">Clepsydra Siphons</span>
+                            <h3>Water Vessels &amp; Timed Gates</h3>
+                        </div>
+                        <button id="resetVesselsBtn" class="btn btn-secondary" type="button">Reset Vessels</button>
+                    </div>
+                    <div id="gateAlertBanner" class="gate-alert-banner" aria-live="polite">
+                        Match each vessel's target line to open its timed sluice gate.
+                    </div>
+                    <div class="canvas-wrapper water-canvas-wrap">
+                        <canvas id="clepsydraWaterCanvas" width="640" height="295" aria-label="Clepsydra Water Vessels and Timed Gates"></canvas>
+                    </div>
+                    <div id="pressureRegulatorPanel" class="pressure-regulator-panel hidden" aria-label="Submerged Water-Pressure Regulator">
+                        <div class="pressure-header">
+                            <span class="siphon-label">Hydrostatic Pressure Regulator</span>
+                            <span id="pressureBandLabel" class="badge">Gate Band: 25-30 PSI</span>
+                            <strong id="pressurePsiReadout" class="mono-readout hud-gold">10 PSI</strong>
+                        </div>
+                        <div class="pressure-controls-row">
+                            <button id="pressureDownBtn" class="btn btn-ghost btn-sm" type="button">-5 PSI</button>
+                            <input id="pressureSlider" type="range" min="10" max="40" step="5" value="10" aria-label="Chamber Pressure PSI">
+                            <button id="pressureUpBtn" class="btn btn-ghost btn-sm" type="button">+5 PSI</button>
+                        </div>
+                    </div>
+                    <div id="thermalRegulatorPanel" class="pressure-regulator-panel thermal-regulator-panel hidden" aria-label="Glacial Thermal Melt Regulator">
+                        <div class="pressure-header">
+                            <span class="siphon-label">Beacon Thermal Heater</span>
+                            <span id="tempBandLabel" class="badge">Thaw: &ge; +5&deg;C / Wall: +10&deg;C</span>
+                            <strong id="tempCReadout" class="mono-readout hud-gold">-10&deg;C</strong>
+                        </div>
+                        <div class="pressure-controls-row">
+                            <button id="tempDownBtn" class="btn btn-ghost btn-sm" type="button">-5&deg;C</button>
+                            <input id="tempSlider" type="range" min="-15" max="20" step="5" value="-10" aria-label="Chamber Temperature Celsius">
+                            <button id="tempUpBtn" class="btn btn-ghost btn-sm" type="button">+5&deg;C</button>
+                        </div>
+                    </div>
+                    <div id="gravityControlPanel" class="pressure-regulator-panel gravity-control-panel hidden" aria-label="Arcane Gravity Polarity Controller">
+                        <div class="pressure-header">
+                            <span class="siphon-label">Arcane Gravity Well</span>
+                            <span class="badge">Invert &uarr; to unlock Gravity Gates &amp; Anti-Siphons</span>
+                            <strong id="gravityDirReadout" class="mono-readout hud-gold">&darr; NORMAL</strong>
+                        </div>
+                        <div class="pressure-controls-row">
+                            <button id="gravityFlipBtn" class="btn btn-secondary btn-sm" type="button">Flip Gravity Polarity (&darr; &harr; &uarr;)</button>
+                        </div>
+                    </div>
+                    <div id="volcanoControlPanel" class="pressure-regulator-panel volcano-control-panel hidden" aria-label="Volcanic Steam and Cooling Manifold">
+                        <div class="pressure-header">
+                            <span class="siphon-label">Volcanic Steam &amp; Cooling Manifold</span>
+                            <span id="volcanoTempSummary" class="badge">Safe Steam: 45-80&deg;C | 14-34 PSI</span>
+                            <strong id="volcanoPsiReadout" class="mono-readout hud-gold">22 PSI</strong>
+                        </div>
+                        <div class="pressure-controls-row">
+                            <button id="ventPressureBtn" class="btn btn-secondary btn-sm" type="button">Vent Steam (-10 PSI)</button>
+                            <button id="coolAllBtn" class="btn btn-ghost btn-sm" type="button">Sea-Mist Quench (-22&deg;C)</button>
+                        </div>
+                    </div>
+                    <div id="cosmicControlPanel" class="pressure-regulator-panel cosmic-control-panel hidden" aria-label="Cosmic Gravity and Stage Manifold">
+                        <div class="pressure-header">
+                            <span class="siphon-label">Cosmic Multi-Stage Conduit</span>
+                            <span id="cosmicStageBadge" class="badge">Stage 1/3: Pulsar Pull &darr;</span>
+                            <strong id="cosmicGravityReadout" class="mono-readout hud-gold">&darr; PULL</strong>
+                        </div>
+                        <div class="pressure-controls-row">
+                            <button id="cosmicGravityBtn" class="btn btn-secondary btn-sm" type="button">Flip Cosmic Gravity (&darr; &harr; &uarr;)</button>
+                        </div>
+                    </div>
+                    <div id="siphonControlsList" class="siphon-controls-grid" aria-label="Siphon Valve and Flow Controls"></div>
+                </div>
+            </div>
+
+            <aside class="hud-sidebar">
+                <div class="panel clepsydra-meter-card">
+                    <div class="panel-header">
+                        <h3>Clepsydra Reservoir</h3>
+                        <span id="waterSecondsText" class="mono-readout">90s</span>
+                    </div>
+                    <div class="reservoir-frame">
+                        <div class="reservoir-glass">
+                            <div id="waterLevelFill" class="water-fill" style="height: 100%;"></div>
+                            <div class="reservoir-ticks" aria-hidden="true">
+                                <span></span><span></span><span></span><span></span>
+                            </div>
+                        </div>
+                        <div class="reservoir-metrics">
+                            <div class="metric-row">
+                                <span>Moves Used</span>
+                                <strong id="movesReadout" class="mono-readout">0 / 1</strong>
+                            </div>
+                            <div class="metric-row">
+                                <span>Nodes Lit</span>
+                                <strong id="nodesReadout" class="mono-readout">0 / 2</strong>
+                            </div>
+                            <div class="metric-row">
+                                <span>Receivers</span>
+                                <strong id="coreStatusReadout" class="status-pill pending">0 / 1</strong>
+                            </div>
+                            <div class="metric-row">
+                                <span>Sluice Gates</span>
+                                <strong id="gatesReadout" class="status-pill pending">0 / 2</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>Water Vessel Levels</h3>
+                    </div>
+                    <div id="hudVesselsList" class="hud-vessels-list"></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>Connected Gate Status</h3>
+                    </div>
+                    <div id="hudGateStatusList" class="hud-gates-list"></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>Quick Chamber Switch</h3>
+                    </div>
+                    <div id="sidebarChamberList" class="mini-chamber-list"></div>
+                </div>
+
+                <div id="hintPanelCard" class="panel">
+                    <div class="panel-header">
+                        <h3>Optical Hint</h3>
+                        <button id="toggleHintBtn" class="btn-link" type="button">Reveal</button>
+                    </div>
+                    <p id="chamberHintText" class="hint-body blurred">
+                        Click "Reveal" if you want guidance on aligning this chamber's lenses.
+                    </p>
+                </div>
+            </aside>
+        </div>
+    </section>
+
+    <!-- 4. PAUSE MENU SCREEN -->
+    <section id="pauseScreen" data-screen="pause" class="game-screen center-screen" aria-hidden="true">
+        <div class="center-card panel">
+            <p class="title-eyebrow">Clepsydra Suspended</p>
+            <h2 class="center-title">Game Paused</h2>
+            <p id="pauseChamberInfo" class="center-subtitle">Chamber 1 &bull; 90s Water Remaining</p>
+
+            <div class="center-menu-stack">
+                <button id="resumeGameBtn" class="menu-btn menu-btn-primary" type="button">
+                    <span class="menu-btn-accent" aria-hidden="true"></span>
+                    <span class="menu-btn-text">RESUME</span>
+                    <span class="menu-btn-meta">Continue Chamber</span>
+                </button>
+                <button id="pauseRestartBtn" class="menu-btn" type="button">
+                    <span class="menu-btn-accent" aria-hidden="true"></span>
+                    <span class="menu-btn-text">RESTART</span>
+                    <span class="menu-btn-meta">Reset Optics</span>
+                </button>
+                <button id="pauseLevelsBtn" class="menu-btn" type="button">
+                    <span class="menu-btn-accent" aria-hidden="true"></span>
+                    <span class="menu-btn-text">LEVELS</span>
+                    <span class="menu-btn-meta">Switch Chamber</span>
+                </button>
+                <button id="pauseInstructionsBtn" class="menu-btn" type="button">
+                    <span class="menu-btn-accent" aria-hidden="true"></span>
+                    <span class="menu-btn-text">INSTRUCTIONS</span>
+                    <span class="menu-btn-meta">Optical Manual</span>
+                </button>
+                <button id="pauseSettingsBtn" class="menu-btn" type="button">
+                    <span class="menu-btn-accent" aria-hidden="true"></span>
+                    <span class="menu-btn-text">SETTINGS</span>
+                    <span class="menu-btn-meta">Audio &amp; Visuals</span>
+                </button>
+                <button id="pauseMainMenuBtn" class="menu-btn" type="button">
+                    <span class="menu-btn-accent" aria-hidden="true"></span>
+                    <span class="menu-btn-text">MAIN MENU</span>
+                    <span class="menu-btn-meta">Exit Watch</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. INSTRUCTIONS SCREEN -->
+    <section id="instructionsScreen" data-screen="instructions" class="game-screen subpage-screen" aria-hidden="true">
+        <div class="subpage-shell subpage-narrow">
+            <header class="subpage-header">
+                <div>
+                    <p class="title-eyebrow">Keeper's Field Manual</p>
+                    <h2 class="subpage-title">Instructions</h2>
+                </div>
+                <div class="subpage-actions">
+                    <button id="instructionsPlayBtn" class="btn btn-primary" type="button">Play Chamber</button>
+                    <button class="btn btn-ghost" data-nav-back="main-menu" type="button">Back</button>
+                </div>
+            </header>
+
+            <div class="manual-grid">
+                <article class="panel manual-card">
+                    <h3>Chronos Objective</h3>
+                    <p>
+                        Synchronize both the <strong>Optical Beam</strong> (all Resonance Nodes + Clepsydra Core) and the
+                        <strong>Clepsydra Sluice Gates</strong> (matching every water vessel to its target level) before time runs out.
+                    </p>
+                </article>
+
+                <article class="panel manual-card">
+                    <h3>Water Vessels &amp; Timed Gates</h3>
+                    <p>
+                        Click any brass siphon valve or use the <strong>Siphon Controls</strong> to match each vessel's
+                        golden target line. Matching a target opens its timed sluice gate; later chambers link gates
+                        in sequence (A &rarr; B &rarr; C). Watch for pulsing red warnings before a gate closes or incurs a time penalty!
+                    </p>
+                </article>
+
+                <article class="panel manual-card">
+                    <h3>Brass Mirrors</h3>
+                    <p>
+                        Click any Brass Mirror to toggle between <code>45&deg; (/)</code> and <code>135&deg; (\)</code>,
+                        reflecting incoming light rays by 90&deg;.
+                    </p>
+                </article>
+
+                <article class="panel manual-card">
+                    <h3>Rotating Prisms &amp; Colors</h3>
+                    <p>
+                        Triangular <strong>Optical Prisms</strong> refract beams into tinted rays (<code>AMBER</code>,
+                        <code>EMERALD</code>, <code>CYAN</code>). Click a prism or use <kbd>Q</kbd>/<kbd>R</kbd> (or
+                        <kbd>Tab</kbd> to cycle optics) to aim the matching beam color into each Receiver.
+                    </p>
+                </article>
+
+                <article class="panel manual-card">
+                    <h3>Gate-Linked Receivers</h3>
+                    <p>
+                        Receivers labeled <code>G-A</code>, <code>G-B</code>, etc. power the Clepsydra Sluice Gates.
+                        Those gates open <strong>only</strong> when both their vessel water level and matching colored prism beam are satisfied!
+                    </p>
+                </article>
+
+                <article class="panel manual-card">
+                    <h3>Stepped Fresnel Lens</h3>
+                    <p>
+                        Click a Fresnel Lens to select it (cyan ring). Click any open grid tile to move it, or
+                        click the lens again / press <kbd>R</kbd> to rotate its focal direction arrow.
+                    </p>
+                </article>
+
+                <article class="panel manual-card manual-card-wide">
+                    <h3>Player Controls &amp; Scoring</h3>
+                    <ul class="manual-list">
+                        <li><strong>Mouse / Touch:</strong> Click or tap an object to select it; drag movable Fresnel lenses across open grid tiles to reposition them.</li>
+                        <li><strong>Keyboard:</strong> Use <kbd>Arrow Keys</kbd> to navigate selectable objects, <kbd>Space</kbd> or <kbd>E</kbd> to activate/rotate mechanisms, <kbd>Q</kbd> to rotate counter-clockwise, <kbd>R</kbd> to restart the level, and <kbd>Esc</kbd> to pause.</li>
+                        <li><strong>Scoring Formula:</strong> Higher chamber difficulty, remaining water seconds, and staying at or below Par Moves award higher Hall of Horology scores.</li>
+                    </ul>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. SETTINGS SCREEN -->
+    <section id="settingsScreen" data-screen="settings" class="game-screen subpage-screen" aria-hidden="true">
+        <div class="subpage-shell subpage-narrow">
+            <header class="subpage-header">
+                <div>
+                    <p class="title-eyebrow">Beacon Calibration</p>
+                    <h2 class="subpage-title">Settings</h2>
+                </div>
+                <div class="subpage-actions">
+                    <button id="restoreDefaultsBtn" class="btn btn-secondary" type="button">Restore Defaults</button>
+                    <button class="btn btn-ghost" data-nav-back="main-menu" type="button">Back</button>
+                </div>
+            </header>
+
+            <div class="panel">
+                <div class="settings-list">
+                    <label class="setting-row">
+                        <div>
+                            <strong>Sound Effects</strong>
+                            <small>Crystal chimes and brass rotation clicks</small>
+                        </div>
+                        <input id="settingAudioToggle" type="checkbox" checked>
+                    </label>
+
+                    <label class="setting-row">
+                        <div>
+                            <strong>Audio Volume</strong>
+                            <small id="volumePercentLabel">65%</small>
+                        </div>
+                        <input id="settingVolumeSlider" type="range" min="0" max="100" value="65">
+                    </label>
+
+                    <label class="setting-row">
+                        <div>
+                            <strong>Atmosphere &amp; Particles</strong>
+                            <small>Floating sea mist, embers, and coastal fog density</small>
+                        </div>
+                        <select id="settingAtmosphere">
+                            <option value="high">High (Cinematic)</option>
+                            <option value="balanced">Balanced</option>
+                        </select>
+                    </label>
+
+                    <label class="setting-row">
+                        <div>
+                            <strong>Lighthouse Beam</strong>
+                            <small>Coastal lantern sweep behavior</small>
+                        </div>
+                        <select id="settingBeamMode">
+                            <option value="sweep">Sweeping Beacon</option>
+                            <option value="steady">Steady Focus</option>
+                        </select>
+                    </label>
+
+                    <label class="setting-row">
+                        <div>
+                            <strong>Grid Coordinates</strong>
+                            <small>Show (x, y) coordinates on the puzzle board</small>
+                        </div>
+                        <input id="settingGridCoords" type="checkbox">
+                    </label>
+
+                    <label class="setting-row">
+                        <div>
+                            <strong>Interaction Guard Cooldown</strong>
+                            <small>Prevent accidental double-taps or repeated key activations</small>
+                        </div>
+                        <select id="settingCooldownMs">
+                            <option value="120">Fast (120 ms)</option>
+                            <option value="200" selected>Standard (200 ms)</option>
+                            <option value="350">Relaxed (350 ms)</option>
+                        </select>
+                    </label>
+
+                    <label class="setting-row">
+                        <div>
+                            <strong>Quick-Rotate on Second Click</strong>
+                            <small>Clicking an already-selected prism or mirror rotates it immediately</small>
+                        </div>
+                        <input id="settingQuickRotate" type="checkbox">
+                    </label>
+
+                    <label class="setting-row">
+                        <div>
+                            <strong>Invert Rotation Direction</strong>
+                            <small>Reverse default Space/E mechanism rotation direction</small>
+                        </div>
+                        <input id="settingInvertRotation" type="checkbox">
+                    </label>
+
+                    <label class="setting-row">
+                        <div>
+                            <strong>Touch Control Bar</strong>
+                            <small>On-screen action buttons for mobile and tablet play</small>
+                        </div>
+                        <select id="settingTouchBar">
+                            <option value="auto">Auto (Mobile / Touch)</option>
+                            <option value="always">Always Visible</option>
+                            <option value="off">Hidden</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. GAME-OVER SCREEN -->
+    <section id="gameOverScreen" data-screen="game-over" class="game-screen center-screen" aria-hidden="true">
+        <div class="center-card panel status-danger">
+            <p class="title-eyebrow danger-eyebrow">Clepsydra Depleted</p>
+            <h2 class="center-title">Reservoir Emptied</h2>
+            <p id="gameOverSummary" class="center-subtitle">
+                The water clock ran dry before the chronos beam reached the core.
+            </p>
+
+            <div class="result-stats-grid">
+                <div class="result-stat">
+                    <span>Chamber</span>
+                    <strong id="gameOverChamber">1</strong>
+                </div>
+                <div class="result-stat">
+                    <span>Nodes Lit</span>
+                    <strong id="gameOverNodes">0 / 2</strong>
+                </div>
+                <div class="result-stat">
+                    <span>Moves</span>
+                    <strong id="gameOverMoves">0</strong>
+                </div>
+            </div>
+
+            <div class="center-actions">
+                <button id="gameOverRetryBtn" class="btn btn-primary" type="button">Retry Chamber</button>
+                <button id="gameOverLevelsBtn" class="btn btn-secondary" type="button">Level Selection</button>
+                <button id="gameOverMenuBtn" class="btn btn-ghost" type="button">Main Menu</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. LEVEL-COMPLETED SCREEN -->
+    <section id="levelCompleteScreen" data-screen="level-complete" class="game-screen center-screen" aria-hidden="true">
+        <div class="center-card panel celebration-card">
+            <img th:src="@{/images/clepsydra-emblem.svg}" alt="Beacon Synchronized" class="complete-emblem">
+            <p class="title-eyebrow">Resonance Achieved</p>
+            <h2 id="levelCompleteTitle" class="center-title">Chamber Calibrated</h2>
+            <p id="levelCompleteSummary" class="center-subtitle">All resonance nodes energized.</p>
+
+            <div class="result-stats-grid">
+                <div class="result-stat">
+                    <span>Water Left</span>
+                    <strong id="levelCompleteWater">0s</strong>
+                </div>
+                <div class="result-stat">
+                    <span>Moves / Par</span>
+                    <strong id="levelCompleteMoves">0 / 0</strong>
+                </div>
+                <div class="result-stat">
+                    <span>Status</span>
+                    <strong>Synchronized</strong>
+                </div>
+            </div>
+
+            <form id="scoreSubmitForm" class="score-form">
+                <label for="playerNameInput">Record Horologist Score</label>
+                <div class="form-row">
+                    <input id="playerNameInput" type="text" maxlength="24" placeholder="Enter your name" required>
+                    <button type="submit" id="submitScoreBtn" class="btn btn-primary">Record Score</button>
+                </div>
+                <p id="scoreSubmitStatus" class="submit-status"></p>
+            </form>
+
+            <div class="center-actions">
+                <button id="levelCompleteNextBtn" class="btn btn-primary" type="button">Next Chamber</button>
+                <button id="levelCompleteReplayBtn" class="btn btn-secondary" type="button">Replay</button>
+                <button id="levelCompleteLevelsBtn" class="btn btn-secondary" type="button">Levels</button>
+                <button id="levelCompleteMenuBtn" class="btn btn-ghost" type="button">Main Menu</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 9. FINAL VICTORY SCREEN -->
+    <section id="finalVictoryScreen" data-screen="final-victory" class="game-screen center-screen" aria-hidden="true">
+        <div class="center-card panel victory-card">
+            <img th:src="@{/images/clepsydra-emblem.svg}" alt="Grand Beacon Emblem" class="victory-emblem">
+            <p class="title-eyebrow">All 15 Chambers Harmonized</p>
+            <h2 class="center-title victory-title">Grand Clepsydra Awakened</h2>
+            <p id="finalVictorySummary" class="center-subtitle">
+                You mastered the final coastal optics matrix and ignited the Grand Fresnel Beacon!
+            </p>
+
+            <div class="result-stats-grid">
+                <div class="result-stat">
+                    <span>Chambers Cleared</span>
+                    <strong id="victoryChambersCleared">15 / 15</strong>
+                </div>
+                <div class="result-stat">
+                    <span>Final Water Left</span>
+                    <strong id="victoryWaterLeft">0s</strong>
+                </div>
+                <div class="result-stat">
+                    <span>Keeper Rank</span>
+                    <strong id="victoryMoves">Sovereign</strong>
+                </div>
+            </div>
+
+            <form id="victoryScoreForm" class="score-form">
+                <label for="victoryPlayerNameInput">Inscribe Final Chamber Score</label>
+                <div class="form-row">
+                    <input id="victoryPlayerNameInput" type="text" maxlength="24" placeholder="Enter your name" required>
+                    <button type="submit" id="victorySubmitBtn" class="btn btn-primary">Record Score</button>
+                </div>
+                <p id="victoryScoreStatus" class="submit-status"></p>
+            </form>
+
+            <div class="center-actions">
+                <button id="victoryPlayAgainBtn" class="btn btn-primary" type="button">Play Again</button>
+                <button id="victoryLevelsBtn" class="btn btn-secondary" type="button">Level Selection</button>
+                <button id="victoryMenuBtn" class="btn btn-ghost" type="button">Main Menu</button>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- ABOUT DIALOG (accessible from Main Menu ABOUT button) -->
+<div id="aboutModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+    <div class="modal-card">
+        <div class="modal-header">
+            <div>
+                <p class="title-eyebrow">Heritage &amp; Architecture</p>
+                <h2 id="aboutTitle">About Fresnel Clepsydra</h2>
+            </div>
+            <button id="closeAboutBtn" class="modal-close-btn" type="button" aria-label="Close">&times;</button>
+        </div>
+        <div class="about-body">
+            <p>
+                <strong>Fresnel Clepsydra</strong> blends two timeless instruments of human ingenuity:
+                Augustin-Jean Fresnel's stepped lighthouse lens of 1822 and the ancient <em>clepsydra</em> water clock.
+            </p>
+            <p>
+                Stationed atop a storm-swept headland, you calibrate delicate optical chambers powered by
+                falling water and focused coastal light.
+            </p>
+            <div class="about-specs">
+                <div class="spec-item">
+                    <span>Backend</span>
+                    <strong>Java 21 &bull; Spring Boot 3.4</strong>
+                </div>
+                <div class="spec-item">
+                    <span>Frontend</span>
+                    <strong>HTML5 Canvas &bull; CSS3 &bull; ES6</strong>
+                </div>
+                <div class="spec-item">
+                    <span>Build</span>
+                    <strong>Apache Maven</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ACHIEVEMENT NOTIFICATION TOAST STACK -->
+<div id="achievementToastStack" class="achievement-toast-stack" aria-live="polite" aria-label="Achievement Notifications"></div>
+
+<script type="module" th:src="@{/js/main.js}"></script>
+</body>
+</html>
