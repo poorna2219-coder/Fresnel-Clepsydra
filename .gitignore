@@ -1,0 +1,51 @@
+# Maven & Build
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.settings/
+.classpath
+.project
+.factorypath
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
+logs/
+
+# H2 Local Database
+data/
+*.mv.db
+*.trace.db
+
+# Maven build files
+target/
+
+# H2 database files
+data/*.mv.db
+data/*.trace.db
+data/*.lock.db
+
+# IDE files
+.idea/
+.vscode/
+
+# Logs
+*.log
+
+# Nested Git metadata
+**/.git/
