@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="brass" x1="20" y1="12" x2="108" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f6d57a"/>
+      <stop offset="50%" stop-color="#c9933b"/>
+      <stop offset="100%" stop-color="#7c5218"/>
+    </linearGradient>
+    <linearGradient id="water" x1="64" y1="64" x2="64" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#48e5ff"/>
+      <stop offset="100%" stop-color="#0b7496"/>
+    </linearGradient>
+    <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#53ecff" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#53ecff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="#0b111b" stroke="url(#brass)" stroke-width="3"/>
+  <!-- Fresnel concentric arcs -->
+  <circle cx="64" cy="64" r="44" stroke="#2c445c" stroke-width="2" stroke-dasharray="6 4"/>
+  <circle cx="64" cy="64" r="34" stroke="#396686" stroke-width="2"/>
+  <circle cx="64" cy="64" r="24" stroke="#48e5ff" stroke-width="1.5" stroke-opacity="0.65"/>
+  <!-- Clepsydra vessel -->
+  <path d="M40 26H88L71 60V68L88 102H40L57 68V60L40 26Z" stroke="url(#brass)" stroke-width="4" stroke-linejoin="round" fill="#101b29" fill-opacity="0.85"/>
+  <!-- Lower water reservoir -->
+  <path d="M55 76H73L83 98H45L55 76Z" fill="url(#water)" fill-opacity="0.88"/>
+  <!-- Chronos light beam -->
+  <line x1="16" y1="64" x2="112" y2="64" stroke="#53ecff" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="64" cy="64" r="14" fill="url(#coreGlow)"/>
+  <circle cx="64" cy="64" r="5" fill="#fff5cc"/>
+  <!-- Top & bottom brass caps -->
+  <rect x="34" y="20" width="60" height="7" rx="3.5" fill="url(#brass)"/>
+  <rect x="34" y="101" width="60" height="7" rx="3.5" fill="url(#brass)"/>
+</svg>
