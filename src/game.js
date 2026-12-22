@@ -240,10 +240,12 @@ export class Game {
         if (hit) {
           if (hit.type === 'prism') {
             hit.target.angle += Math.PI / 6;
+            this.audio.playPrismChime();
             this.ui.showNotification('Crystal prism rotated.');
           } else if (hit.type === 'valve') {
             const isOpen = this.waterSystem.toggleValve(hit.target);
-            this.ui.showNotification(isOpen ? 'Brass valve opened.' : 'Brass valve closed.');
+            this.audio.playValveTurn();
+            this.ui.showNotification(isOpen ? 'Brass valve opened — water flowing.' : 'Brass valve closed.');
           } else if (hit.type === 'gate') {
             this.ui.showNotification(
               hit.target.isOpen ? 'Brass gate is unlocked.' : 'Gate locked — align Fresnel light.'

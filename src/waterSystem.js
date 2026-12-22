@@ -305,7 +305,7 @@ export class WaterSystem {
       }
       ctx.stroke();
 
-      // Animated water flow inside active pipes
+      // Animated water flow & pressure indicator inside active pipes
       if (pipe.flowing) {
         ctx.strokeStyle = '#35D6E8';
         ctx.lineWidth = 3;
@@ -313,6 +313,18 @@ export class WaterSystem {
         ctx.lineDashOffset = -this.time * 48 * Math.max(0.5, pipe.pressure);
         ctx.stroke();
         ctx.setLineDash([]);
+
+        // Pressure gauge pill at pipe midpoint
+        const midX = (x1 + x2) / 2;
+        const midY = pipe.type === 'siphon' ? Math.min(from.y, to.y) - 14 : (y1 + y2) / 2;
+        const pct = Math.min(1, pipe.pressure / 1.5);
+        ctx.fillStyle = '#07172B';
+        ctx.fillRect(midX - 14, midY - 4, 28, 8);
+        ctx.fillStyle = pct > 0.7 ? '#35D6E8' : '#E5A83B';
+        ctx.fillRect(midX - 13, midY - 3, 26 * pct, 6);
+        ctx.strokeStyle = '#E5A83B';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(midX - 14, midY - 4, 28, 8);
       }
       ctx.restore();
     }
