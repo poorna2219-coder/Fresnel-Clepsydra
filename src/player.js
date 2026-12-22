@@ -17,7 +17,7 @@ export class Player {
     this.maxSpeed = 290;
     this.accel = 1900;
     this.decel = 2200;
-    this.jumpForce = 510;
+    this.jumpForce = 540;
     this.interactRange = 68;
     this.reset({ x: 100, y: 500 });
   }

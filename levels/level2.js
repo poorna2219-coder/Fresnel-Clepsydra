@@ -6,8 +6,8 @@ export const level2 = {
   spawn: { x: 60, y: 540 },
   platforms: [
     { x: 0, y: 620, w: 1280, h: 100 },
-    { x: 430, y: 500, w: 160, h: 24, moveRangeX: 55, moveSpeed: 1.3 },
-    { x: 740, y: 420, w: 160, h: 24 },
+    { x: 430, y: 535, w: 160, h: 24, moveRangeX: 55, moveSpeed: 1.3 },
+    { x: 740, y: 455, w: 160, h: 24 },
   ],
   emitter: { x: 45, y: 440, angle: 0 },
   prisms: [

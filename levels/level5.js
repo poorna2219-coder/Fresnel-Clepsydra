@@ -6,9 +6,9 @@ export const level5 = {
   spawn: { x: 55, y: 540 },
   platforms: [
     { x: 0, y: 620, w: 1280, h: 100 },
-    { x: 260, y: 500, w: 150, h: 24, moveRangeX: 50, moveSpeed: 1.6 },
-    { x: 510, y: 410, w: 150, h: 24, moveRangeY: 40, moveSpeed: 1.7 },
-    { x: 760, y: 330, w: 160, h: 24, moveRangeX: 45, moveSpeed: 1.5 },
+    { x: 260, y: 535, w: 150, h: 24, moveRangeX: 50, moveSpeed: 1.6 },
+    { x: 510, y: 455, w: 150, h: 24, moveRangeY: 40, moveSpeed: 1.7 },
+    { x: 760, y: 375, w: 160, h: 24, moveRangeX: 45, moveSpeed: 1.5 },
   ],
   emitter: { x: 40, y: 430, angle: -0.04 },
   prisms: [
