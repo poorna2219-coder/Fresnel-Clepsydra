@@ -71,6 +71,7 @@ export class Game {
       },
       onToggleMute: (muted) => this.audio.setMuted(muted),
       onVolumeChange: (vol) => this.audio.setVolume(vol),
+      onPause: () => this.setScene(SCENES.PAUSED),
       onResume: () => this.setScene(SCENES.PLAYING),
       onRestart: () => this.startLevel(this.levelManager.currentIndex),
       onNextLevel: () => this.nextLevel(),
@@ -134,12 +135,19 @@ export class Game {
 
   setScene(nextScene) {
     this.scene = nextScene;
+    const level = this.levelManager.getCurrentLevel();
     this.ui.renderScene(this.scene, {
       levelIndex: this.levelManager.currentIndex,
       levelCount: this.levelManager.getLevelCount(),
       levels: this.levelManager.levels,
-      levelName: this.levelManager.getCurrentLevel()?.name ?? '',
+      levelName: level?.name ?? '',
+      objective: level?.objective ?? '',
       waterRatio: this.waterSystem.getRatio(),
+      waterCurrent: this.waterSystem.currentLevel,
+      waterMax: this.waterSystem.maxLevel,
+      beaconEnergy: this.prismSystem.prisms.length > 0 ? 1 : 0,
+      fogIntensity: level?.fogIntensity ?? 0.35,
+      gateOpen: this.gateSystem.gates.some((g) => g.isOpen),
       muted: this.audio.muted,
       volume: this.audio.volume,
     });
@@ -202,7 +210,13 @@ export class Game {
       this.ui.updateHud({
         levelIndex: this.levelManager.currentIndex,
         levelName: level?.name ?? '',
+        objective: level?.objective ?? '',
         waterRatio: this.waterSystem.getRatio(),
+        waterCurrent: this.waterSystem.currentLevel,
+        waterMax: this.waterSystem.maxLevel,
+        beaconEnergy: this.prismSystem.prisms.length > 0 ? 1 : 0,
+        fogIntensity: level?.fogIntensity ?? 0.35,
+        gateOpen: this.gateSystem.gates.some((g) => g.isOpen),
       });
     }
 

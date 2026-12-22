@@ -194,26 +194,158 @@ export class UIManager {
     const hud = document.createElement('div');
     hud.className = 'ui-hud';
 
-    const levelBadge = document.createElement('div');
-    levelBadge.className = 'ui-hud-badge';
-    levelBadge.textContent = `Level ${state.levelIndex + 1}: ${state.levelName}`;
+    const topRow = document.createElement('div');
+    topRow.className = 'ui-hud-top';
 
-    const waterBadge = document.createElement('div');
-    waterBadge.className = 'ui-hud-badge';
-    waterBadge.textContent = `Clepsydra: ${Math.round(state.waterRatio * 100)}%`;
+    // Left panel: Level & Objective
+    const leftPanel = document.createElement('div');
+    leftPanel.className = 'ui-hud-panel';
+    const levelEl = document.createElement('div');
+    levelEl.className = 'ui-hud-level';
+    const objEl = document.createElement('div');
+    objEl.className = 'ui-hud-objective';
+    leftPanel.appendChild(levelEl);
+    leftPanel.appendChild(objEl);
 
-    hud.appendChild(levelBadge);
-    hud.appendChild(waterBadge);
+    // Right panel: Metrics & Controls
+    const rightPanel = document.createElement('div');
+    rightPanel.className = 'ui-hud-panel ui-hud-metrics';
+
+    const waterMetric = this.createMeterMetric('Water Vessel', 'ui-meter-fill');
+    const beaconMetric = this.createMeterMetric('Beacon Energy', 'ui-meter-fill ui-meter-fill-gold');
+
+    const fogMetric = document.createElement('div');
+    fogMetric.className = 'ui-metric';
+    fogMetric.style.minWidth = '72px';
+    const fogLabel = document.createElement('div');
+    fogLabel.className = 'ui-metric-label';
+    fogLabel.innerHTML = '<span>Fog</span>';
+    const fogValue = document.createElement('span');
+    fogLabel.appendChild(fogValue);
+    fogMetric.appendChild(fogLabel);
+
+    const gatePill = document.createElement('div');
+    gatePill.className = 'ui-gate-pill';
+
+    const actions = document.createElement('div');
+    actions.className = 'ui-hud-actions';
+    const pauseBtn = document.createElement('button');
+    pauseBtn.type = 'button';
+    pauseBtn.className = 'ui-hud-btn';
+    pauseBtn.textContent = 'PAUSE';
+    pauseBtn.addEventListener('click', this.callbacks.onPause);
+
+    const restartBtn = document.createElement('button');
+    restartBtn.type = 'button';
+    restartBtn.className = 'ui-hud-btn';
+    restartBtn.textContent = 'RESTART';
+    restartBtn.addEventListener('click', this.callbacks.onRestart);
+
+    actions.appendChild(pauseBtn);
+    actions.appendChild(restartBtn);
+
+    rightPanel.appendChild(waterMetric.root);
+    rightPanel.appendChild(beaconMetric.root);
+    rightPanel.appendChild(fogMetric);
+    rightPanel.appendChild(gatePill);
+    rightPanel.appendChild(actions);
+
+    topRow.appendChild(leftPanel);
+    topRow.appendChild(rightPanel);
+
+    // Bottom row: Contextual notification toast & interaction instructions
+    const bottomRow = document.createElement('div');
+    bottomRow.className = 'ui-hud-bottom';
+
+    const toast = document.createElement('div');
+    toast.className = 'ui-toast';
+
+    const hint = document.createElement('div');
+    hint.className = 'ui-controls-hint';
+    hint.textContent = 'A / D or Arrows: Move  •  W / Space: Jump  •  Esc: Pause';
+
+    bottomRow.appendChild(toast);
+    bottomRow.appendChild(hint);
+
+    hud.appendChild(topRow);
+    hud.appendChild(bottomRow);
     this.overlayEl.appendChild(hud);
 
-    this.hudRefs = { levelBadge, waterBadge };
+    this.hudRefs = {
+      levelEl,
+      objEl,
+      waterValue: waterMetric.valueEl,
+      waterFill: waterMetric.fillEl,
+      beaconValue: beaconMetric.valueEl,
+      beaconFill: beaconMetric.fillEl,
+      fogValue,
+      gatePill,
+      toast,
+      toastTimer: null,
+    };
+
+    this.updateHud(state);
+  }
+
+  createMeterMetric(title, fillClass) {
+    const root = document.createElement('div');
+    root.className = 'ui-metric';
+
+    const label = document.createElement('div');
+    label.className = 'ui-metric-label';
+    const titleSpan = document.createElement('span');
+    titleSpan.textContent = title;
+    const valueEl = document.createElement('span');
+    label.appendChild(titleSpan);
+    label.appendChild(valueEl);
+
+    const track = document.createElement('div');
+    track.className = 'ui-meter-track';
+    const fillEl = document.createElement('div');
+    fillEl.className = fillClass;
+    track.appendChild(fillEl);
+
+    root.appendChild(label);
+    root.appendChild(track);
+    return { root, valueEl, fillEl };
+  }
+
+  showNotification(message) {
+    if (!this.hudRefs || !this.hudRefs.toast) {
+      return;
+    }
+    const toast = this.hudRefs.toast;
+    toast.textContent = message;
+    toast.classList.add('visible');
+
+    if (this.hudRefs.toastTimer) {
+      clearTimeout(this.hudRefs.toastTimer);
+    }
+    this.hudRefs.toastTimer = setTimeout(() => {
+      toast.classList.remove('visible');
+    }, 2600);
   }
 
   updateHud(state) {
     if (!this.hudRefs) {
       return;
     }
-    this.hudRefs.levelBadge.textContent = `Level ${state.levelIndex + 1}: ${state.levelName}`;
-    this.hudRefs.waterBadge.textContent = `Clepsydra: ${Math.round(state.waterRatio * 100)}%`;
+    const waterPct = Math.round((state.waterRatio ?? 0) * 100);
+    const waterCur = Math.round(state.waterCurrent ?? 0);
+    const waterMax = Math.round(state.waterMax ?? 100);
+    const beaconPct = Math.round((state.beaconEnergy ?? 0) * 100);
+    const fogPct = Math.round((state.fogIntensity ?? 0.35) * 100);
+    const gateOpen = Boolean(state.gateOpen);
+
+    this.hudRefs.levelEl.textContent = `CHAMBER 0${state.levelIndex + 1} // ${state.levelName}`;
+    this.hudRefs.objEl.textContent = state.objective || 'Channel Fresnel light to unlock the brass gate.';
+    this.hudRefs.waterValue.textContent = `${waterCur}/${waterMax}L`;
+    this.hudRefs.waterFill.style.width = `${waterPct}%`;
+    this.hudRefs.beaconValue.textContent = `${beaconPct}%`;
+    this.hudRefs.beaconFill.style.width = `${beaconPct}%`;
+    this.hudRefs.fogValue.textContent = `${fogPct}%`;
+
+    this.hudRefs.gatePill.textContent = gateOpen ? 'GATE: UNLOCKED' : 'GATE: LOCKED';
+    this.hudRefs.gatePill.classList.toggle('open', gateOpen);
   }
 }
