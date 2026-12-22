@@ -74,17 +74,19 @@ export class UIManager {
           { label: 'MAIN MENU', onClick: this.callbacks.onMenu },
         ],
       });
+    } else if (scene === 'loading') {
+      this.renderPanel({
+        title: 'FRESNEL CLEPSYDRA',
+        subtitle: 'IGNITING THE CELESTIAL BEACON...',
+        buttons: [],
+      });
     } else if (scene === 'victory') {
       this.renderPanel({
-        title: 'THE ETERNAL BEACON RESTORED',
-        subtitle: 'CELESTIAL OCEANPUNK FINALE COMPLETE',
-        bodyHtml: `
-          <div class="ui-info-text">
-            <p>All three beacon stages synchronized. The Fresnel lens blazes across the midnight ocean, guiding ships through the veil of fog.</p>
-          </div>
-        `,
+        title: 'THE BEACON HAS BEEN RESTORED',
+        subtitle: 'Beyond the fog, the light endures.',
         buttons: [
-          { label: 'PLAY AGAIN', primary: true, onClick: this.callbacks.onStart },
+          { label: 'REPLAY GAME', primary: true, onClick: this.callbacks.onStart },
+          { label: 'LEVEL SELECTION', onClick: this.callbacks.onLevelSelect },
           { label: 'MAIN MENU', onClick: this.callbacks.onMenu },
         ],
       });

@@ -13,6 +13,7 @@ export const LOGICAL_WIDTH = 1280;
 export const LOGICAL_HEIGHT = 720;
 
 export const SCENES = {
+  LOADING: 'loading',
   MENU: 'menu',
   LEVEL_SELECT: 'levelSelect',
   HOW_TO_PLAY: 'howToPlay',
@@ -108,7 +109,12 @@ export class Game {
     this.resize();
     window.addEventListener('resize', this._handleResize);
     this.input.init();
-    this.setScene(SCENES.MENU);
+    this.setScene(SCENES.LOADING);
+    setTimeout(() => {
+      if (this.scene === SCENES.LOADING) {
+        this.setScene(SCENES.MENU);
+      }
+    }, 550);
   }
 
   start() {
@@ -476,11 +482,13 @@ export class Game {
     ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
 
     const isMenuScene =
+      this.scene === SCENES.LOADING ||
       this.scene === SCENES.MENU ||
       this.scene === SCENES.LEVEL_SELECT ||
       this.scene === SCENES.HOW_TO_PLAY ||
       this.scene === SCENES.SETTINGS ||
-      this.scene === SCENES.CREDITS;
+      this.scene === SCENES.CREDITS ||
+      this.scene === SCENES.VICTORY;
 
     const parallax = isMenuScene ? 0 : (this.player.x - LOGICAL_WIDTH * 0.5) * 0.12;
     this.atmosphere.renderBackground(ctx, parallax);
