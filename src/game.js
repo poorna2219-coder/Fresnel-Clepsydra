@@ -168,6 +168,8 @@ export class Game {
       receivers: level.receivers,
     });
     this.gateSystem.reset(level.gates, level.exit);
+    this.checkpoint = null;
+    this._openedGatesCount = 0;
     this.setScene(SCENES.PLAYING);
   }
 
@@ -178,6 +180,40 @@ export class Game {
     } else {
       this.setScene(SCENES.MENU);
     }
+  }
+
+  saveCheckpoint() {
+    this.checkpoint = {
+      player: { x: this.player.x, y: this.player.y },
+      vessels: this.waterSystem.vessels.map((v) => ({ id: v.id, currentLevel: v.currentLevel })),
+      valves: this.waterSystem.valves.map((v) => ({ id: v.id, isOpen: v.isOpen })),
+      prisms: this.prismSystem.prisms.map((p) => p.angle),
+    };
+  }
+
+  restoreCheckpoint() {
+    if (!this.checkpoint) {
+      return;
+    }
+    this.player.reset(this.checkpoint.player);
+    for (const vs of this.checkpoint.vessels) {
+      const v = this.waterSystem.getVessel(vs.id);
+      if (v) {
+        v.currentLevel = vs.currentLevel;
+      }
+    }
+    for (const vState of this.checkpoint.valves) {
+      const valve = this.waterSystem.valves.find((v) => v.id === vState.id);
+      if (valve && valve.isOpen !== vState.isOpen) {
+        this.waterSystem.toggleValve(valve);
+      }
+    }
+    this.checkpoint.prisms.forEach((angle, idx) => {
+      if (this.prismSystem.prisms[idx]) {
+        this.prismSystem.prisms[idx].angle = angle;
+      }
+    });
+    this.ui.showNotification('Restored from last checkpoint.');
   }
 
   loop(timestamp) {
@@ -210,6 +246,12 @@ export class Game {
     if (this.scene === SCENES.PLAYING) {
       if (this.input.wasPressed('KeyR')) {
         this.startLevel(this.levelManager.currentIndex);
+        this.input.endFrame();
+        return;
+      }
+
+      if (this.input.wasPressed('KeyC') && this.checkpoint) {
+        this.restoreCheckpoint();
         this.input.endFrame();
         return;
       }
@@ -258,6 +300,13 @@ export class Game {
       this.waterSystem.update(dt);
       this.prismSystem.update(dt);
       this.gateSystem.update(dt, this.prismSystem, this.waterSystem, this.audio);
+
+      const openCount = this.gateSystem.gates.filter((g) => g.isOpen).length;
+      if (openCount > this._openedGatesCount) {
+        this._openedGatesCount = openCount;
+        this.saveCheckpoint();
+        this.ui.showNotification(`Checkpoint saved (${openCount}/${this.gateSystem.gates.length} gates unlocked).`);
+      }
 
       if (
         this.gateSystem.exitUnlocked &&
