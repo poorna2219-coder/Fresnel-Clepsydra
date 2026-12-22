@@ -21,6 +21,7 @@ export const SCENES = {
   PLAYING: 'playing',
   PAUSED: 'paused',
   LEVEL_COMPLETE: 'levelComplete',
+  VICTORY: 'victory',
 };
 
 export class Game {
@@ -170,6 +171,7 @@ export class Game {
     this.gateSystem.reset(level.gates, level.exit);
     this.checkpoint = null;
     this._openedGatesCount = 0;
+    this._beaconStage = 1;
     this.setScene(SCENES.PLAYING);
   }
 
@@ -308,12 +310,29 @@ export class Game {
         this.ui.showNotification(`Checkpoint saved (${openCount}/${this.gateSystem.gates.length} gates unlocked).`);
       }
 
+      if (this.levelManager.currentIndex === 4) {
+        if (this._beaconStage === 1 && this.waterSystem.areAllTargetsMet()) {
+          this._beaconStage = 2;
+          this.audio.playPrismChime();
+          this.ui.showNotification('STAGE 1 COMPLETE — Synchronize the prism network.');
+        } else if (this._beaconStage === 2 && this.gateSystem.gates.every((g) => g.isOpen)) {
+          this._beaconStage = 3;
+          this.audio.playMechanicalClick();
+          this.ui.showNotification('STAGE 2 COMPLETE — Reach the Eternal Beacon exit!');
+        }
+      }
+
       if (
         this.gateSystem.exitUnlocked &&
         this.gateSystem.exit &&
         aabbIntersects(this.player, this.gateSystem.exit)
       ) {
-        this.setScene(SCENES.LEVEL_COMPLETE);
+        if (this.levelManager.currentIndex === this.levelManager.getLevelCount() - 1) {
+          this.audio.playBeaconVictory();
+          this.setScene(SCENES.VICTORY);
+        } else {
+          this.setScene(SCENES.LEVEL_COMPLETE);
+        }
         this.input.endFrame();
         return;
       }

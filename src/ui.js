@@ -84,6 +84,20 @@ export class UIManager {
           { label: 'MAIN MENU', onClick: this.callbacks.onMenu },
         ],
       });
+    } else if (scene === 'victory') {
+      this.renderPanel({
+        title: 'THE ETERNAL BEACON RESTORED',
+        subtitle: 'CELESTIAL OCEANPUNK FINALE COMPLETE',
+        bodyHtml: `
+          <div class="ui-info-text">
+            <p>All three beacon stages synchronized. The Fresnel lens blazes across the midnight ocean, guiding ships through the veil of fog.</p>
+          </div>
+        `,
+        buttons: [
+          { label: 'PLAY AGAIN', primary: true, onClick: this.callbacks.onStart },
+          { label: 'MAIN MENU', onClick: this.callbacks.onMenu },
+        ],
+      });
     } else if (scene === 'playing') {
       this.renderHud(state);
     }

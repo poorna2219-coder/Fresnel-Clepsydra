@@ -139,4 +139,28 @@ export class AudioManager {
     osc.start(now);
     osc.stop(now + 0.23);
   }
+
+  playBeaconVictory() {
+    if (this.muted) {
+      return;
+    }
+    this.unlock();
+    if (!this.context || !this.masterGain) {
+      return;
+    }
+    const notes = [261.63, 329.63, 392.0, 523.25];
+    const now = this.context.currentTime;
+    notes.forEach((freq, idx) => {
+      const osc = this.context.createOscillator();
+      const gain = this.context.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.12);
+      gain.gain.setValueAtTime(0.18, now + idx * 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.6);
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(now + idx * 0.12);
+      osc.stop(now + idx * 0.12 + 0.62);
+    });
+  }
 }
