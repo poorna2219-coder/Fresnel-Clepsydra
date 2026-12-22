@@ -6,6 +6,7 @@ import { GateSystem } from './gateSystem.js';
 import { LevelManager } from './levelManager.js';
 import { AudioManager } from './audio.js';
 import { UIManager } from './ui.js';
+import { Atmosphere, PALETTE } from './atmosphere.js';
 
 export const LOGICAL_WIDTH = 1280;
 export const LOGICAL_HEIGHT = 720;
@@ -38,6 +39,7 @@ export class Game {
     this.prismSystem = new PrismSystem();
     this.gateSystem = new GateSystem();
     this.levelManager = new LevelManager();
+    this.atmosphere = new Atmosphere(LOGICAL_WIDTH, LOGICAL_HEIGHT);
     this.ui = new UIManager(this.uiOverlay, {
       onStart: () => this.startLevel(0),
       onResume: () => this.setScene(SCENES.PLAYING),
@@ -149,6 +151,8 @@ export class Game {
   }
 
   update(dt) {
+    this.atmosphere.update(dt);
+
     if (this.input.wasPressed('Escape')) {
       if (this.scene === SCENES.PLAYING) {
         this.setScene(SCENES.PAUSED);
@@ -178,12 +182,13 @@ export class Game {
     ctx.save();
     ctx.scale(this.dpr, this.dpr);
 
-    ctx.fillStyle = '#0b1120';
+    ctx.fillStyle = PALETTE.midnightNavy;
     ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
 
-    if (this.scene === SCENES.MENU) {
-      this.renderMenuBackdrop(ctx);
-    } else {
+    const parallax = this.scene === SCENES.MENU ? 0 : (this.player.x - LOGICAL_WIDTH * 0.5) * 0.12;
+    this.atmosphere.renderBackground(ctx, parallax);
+
+    if (this.scene !== SCENES.MENU) {
       const level = this.levelManager.getCurrentLevel();
       this.renderLevelGeometry(ctx, level);
       this.waterSystem.render(ctx);
@@ -192,27 +197,8 @@ export class Game {
       this.player.render(ctx);
     }
 
+    this.atmosphere.renderForegroundLighting(ctx);
     ctx.restore();
-  }
-
-  renderMenuBackdrop(ctx) {
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.12)';
-    ctx.lineWidth = 1;
-    const step = 64;
-
-    for (let x = 0; x <= LOGICAL_WIDTH; x += step) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, LOGICAL_HEIGHT);
-      ctx.stroke();
-    }
-
-    for (let y = 0; y <= LOGICAL_HEIGHT; y += step) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(LOGICAL_WIDTH, y);
-      ctx.stroke();
-    }
   }
 
   renderLevelGeometry(ctx, level) {
@@ -220,13 +206,34 @@ export class Game {
       return;
     }
 
-    ctx.fillStyle = '#1e293b';
-    ctx.strokeStyle = '#334155';
-    ctx.lineWidth = 2;
-
     for (const plat of level.platforms) {
+      // Drop shadow
+      ctx.fillStyle = 'rgba(7, 23, 43, 0.55)';
+      ctx.fillRect(plat.x + 4, plat.y + 6, plat.w, plat.h);
+
+      // Stone/ocean-slate body
+      const bodyGrad = ctx.createLinearGradient(plat.x, plat.y, plat.x, plat.y + plat.h);
+      bodyGrad.addColorStop(0, '#163854');
+      bodyGrad.addColorStop(1, '#0b1e33');
+      ctx.fillStyle = bodyGrad;
       ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+
+      // Brass top trim
+      ctx.fillStyle = PALETTE.brassGold;
+      ctx.fillRect(plat.x, plat.y, plat.w, 4);
+
+      // Subtle border
+      ctx.strokeStyle = 'rgba(229, 168, 59, 0.45)';
+      ctx.lineWidth = 1.5;
       ctx.strokeRect(plat.x, plat.y, plat.w, plat.h);
+
+      // Brass rivets along the top edge
+      ctx.fillStyle = 'rgba(184, 200, 223, 0.6)';
+      for (let rx = plat.x + 14; rx < plat.x + plat.w - 10; rx += 36) {
+        ctx.beginPath();
+        ctx.arc(rx, plat.y + 10, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
   }
 }

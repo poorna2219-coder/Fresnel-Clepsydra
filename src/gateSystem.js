@@ -1,6 +1,7 @@
 export class GateSystem {
   constructor() {
     this.gates = [];
+    this.time = 0;
   }
 
   reset(gates = []) {
@@ -13,17 +14,47 @@ export class GateSystem {
     }));
   }
 
-  update(_dt, _prismSystem, _waterSystem) {
-    // Gate activation logic will be implemented in later phases.
+  update(dt, _prismSystem, _waterSystem) {
+    this.time += dt;
   }
 
   render(ctx) {
     for (const gate of this.gates) {
-      ctx.fillStyle = gate.isOpen ? 'rgba(34, 197, 94, 0.25)' : 'rgba(244, 63, 94, 0.35)';
-      ctx.strokeStyle = gate.isOpen ? '#22c55e' : '#f43f5e';
-      ctx.lineWidth = 2;
-      ctx.fillRect(gate.x, gate.y, gate.w, gate.h);
+      const energyColor = gate.isOpen ? '#35D6E8' : '#F47769';
+      const energyFill = gate.isOpen ? 'rgba(53, 214, 232, 0.22)' : 'rgba(244, 119, 105, 0.28)';
+
+      // Gate energy barrier
+      ctx.fillStyle = energyFill;
+      ctx.fillRect(gate.x + 4, gate.y + 4, gate.w - 8, gate.h - 8);
+
+      // Brass mechanical frame
+      ctx.strokeStyle = '#E5A83B';
+      ctx.lineWidth = 2.5;
       ctx.strokeRect(gate.x, gate.y, gate.w, gate.h);
+
+      // Inner energy conduit line
+      ctx.strokeStyle = energyColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(gate.x + gate.w / 2, gate.y + 8);
+      ctx.lineTo(gate.x + gate.w / 2, gate.y + gate.h - 8);
+      ctx.stroke();
+
+      // Top rotating brass gear
+      const gearX = gate.x + gate.w / 2;
+      const gearY = gate.y - 8;
+      ctx.save();
+      ctx.translate(gearX, gearY);
+      ctx.rotate(this.time * (gate.isOpen ? 2.2 : 0.4));
+      ctx.fillStyle = '#E5A83B';
+      ctx.beginPath();
+      ctx.arc(0, 0, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#07172B';
+      ctx.beginPath();
+      ctx.arc(0, 0, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     }
   }
 }
