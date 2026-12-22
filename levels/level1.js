@@ -12,8 +12,21 @@ export const level1 = {
     { x: 1120, y: 524, w: 24, h: 96, isOpen: false },
   ],
   water: {
-    maxLevel: 100,
-    initialLevel: 100,
-    drainRate: 1.5,
+    vessels: [
+      {
+        id: 'v1-primary',
+        x: 180,
+        y: 470,
+        w: 64,
+        h: 140,
+        maxCapacity: 100,
+        minLevel: 0,
+        currentLevel: 85,
+        targetLevel: 60,
+        inflowRate: 0,
+        outflowRate: 1.5,
+        connectedPipes: [],
+      },
+    ],
   },
 };
