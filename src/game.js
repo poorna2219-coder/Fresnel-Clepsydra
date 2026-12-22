@@ -202,8 +202,35 @@ export class Game {
     }
 
     if (this.scene === SCENES.PLAYING) {
+      if (this.input.wasPressed('KeyR')) {
+        this.startLevel(this.levelManager.currentIndex);
+        this.input.endFrame();
+        return;
+      }
+
       const level = this.levelManager.getCurrentLevel();
       this.player.update(dt, this.input, level);
+
+      if (this.input.wasPressed('KeyE')) {
+        const hit = this.player.findNearbyInteractable(
+          this.prismSystem.prisms,
+          this.gateSystem.gates,
+          level?.valves ?? []
+        );
+        if (hit) {
+          if (hit.type === 'prism') {
+            hit.target.angle += Math.PI / 6;
+            this.ui.showNotification('Crystal prism rotated.');
+          } else if (hit.type === 'valve') {
+            this.ui.showNotification('Brass valve engaged.');
+          } else if (hit.type === 'gate') {
+            this.ui.showNotification(
+              hit.target.isOpen ? 'Brass gate is unlocked.' : 'Gate locked — align Fresnel light.'
+            );
+          }
+        }
+      }
+
       this.waterSystem.update(dt);
       this.prismSystem.update(dt);
       this.gateSystem.update(dt, this.prismSystem, this.waterSystem);

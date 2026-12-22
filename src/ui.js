@@ -262,7 +262,7 @@ export class UIManager {
 
     const hint = document.createElement('div');
     hint.className = 'ui-controls-hint';
-    hint.textContent = 'A / D or Arrows: Move  •  W / Space: Jump  •  Esc: Pause';
+    hint.textContent = 'A / D or Arrows: Move  •  Space: Jump  •  E: Interact  •  R: Restart  •  Esc: Pause';
 
     bottomRow.appendChild(toast);
     bottomRow.appendChild(hint);
