@@ -22,17 +22,7 @@ export class UIManager {
         ],
       });
     } else if (scene === 'levelSelect') {
-      const levels = state.levels ?? [];
-      const buttons = levels.map((lvl, idx) => ({
-        label: `LEVEL ${idx + 1}: ${lvl.name.toUpperCase()}`,
-        onClick: () => this.callbacks.onSelectLevel(idx),
-      }));
-      buttons.push({ label: 'BACK TO MENU', onClick: this.callbacks.onMenu });
-      this.renderPanel({
-        title: 'LEVEL SELECTION',
-        subtitle: 'CHOOSE A CHAMBER',
-        buttons,
-      });
+      this.renderLevelSelectPanel(state);
     } else if (scene === 'howToPlay') {
       this.renderPanel({
         title: 'HOW TO PLAY',
@@ -140,6 +130,69 @@ export class UIManager {
     this.overlayEl.appendChild(panel);
   }
 
+  renderLevelSelectPanel(state) {
+    const panel = document.createElement('div');
+    panel.className = 'ui-panel';
+
+    const h1 = document.createElement('h1');
+    h1.className = 'ui-title';
+    h1.textContent = 'LEVEL SELECTION';
+
+    const p = document.createElement('p');
+    p.className = 'ui-subtitle';
+    p.textContent = 'CHOOSE A CHAMBER';
+
+    panel.appendChild(h1);
+    panel.appendChild(p);
+
+    const grid = document.createElement('div');
+    grid.className = 'ui-level-grid';
+
+    const cards = state.levelCards ?? [];
+    for (const card of cards) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ui-level-card';
+      btn.disabled = !card.unlocked;
+
+      const left = document.createElement('div');
+      const title = document.createElement('div');
+      title.className = 'ui-level-card-title';
+      title.textContent = `${card.index + 1}. ${card.name}`;
+      const desc = document.createElement('div');
+      desc.className = 'ui-level-card-desc';
+      desc.textContent = card.description;
+      left.appendChild(title);
+      left.appendChild(desc);
+
+      const right = document.createElement('div');
+      right.className = 'ui-level-card-meta';
+      const starsStr = card.completed ? '★'.repeat(card.stars) + '☆'.repeat(3 - card.stars) : (card.unlocked ? 'UNLOCKED' : 'LOCKED');
+      right.innerHTML = `<div>${card.difficulty}</div><div>${starsStr}</div>`;
+
+      btn.appendChild(left);
+      btn.appendChild(right);
+      if (card.unlocked) {
+        btn.addEventListener('click', () => this.callbacks.onSelectLevel(card.index));
+      }
+      grid.appendChild(btn);
+    }
+
+    panel.appendChild(grid);
+
+    const stack = document.createElement('div');
+    stack.className = 'ui-menu-stack';
+    const backBtn = document.createElement('button');
+    backBtn.type = 'button';
+    backBtn.className = 'ui-button';
+    backBtn.textContent = 'BACK TO MENU';
+    backBtn.addEventListener('click', this.callbacks.onMenu);
+    stack.appendChild(backBtn);
+
+    panel.appendChild(stack);
+    this.overlayEl.appendChild(panel);
+  }
+
   renderSettingsPanel(state) {
     const panel = document.createElement('div');
     panel.className = 'ui-panel';
@@ -190,6 +243,69 @@ export class UIManager {
 
     panel.appendChild(muteRow);
     panel.appendChild(volRow);
+
+    const stack = document.createElement('div');
+    stack.className = 'ui-menu-stack';
+    const backBtn = document.createElement('button');
+    backBtn.type = 'button';
+    backBtn.className = 'ui-button';
+    backBtn.textContent = 'BACK TO MENU';
+    backBtn.addEventListener('click', this.callbacks.onMenu);
+    stack.appendChild(backBtn);
+
+    panel.appendChild(stack);
+    this.overlayEl.appendChild(panel);
+  }
+
+  renderLevelSelectPanel(state) {
+    const panel = document.createElement('div');
+    panel.className = 'ui-panel';
+
+    const h1 = document.createElement('h1');
+    h1.className = 'ui-title';
+    h1.textContent = 'LEVEL SELECTION';
+
+    const p = document.createElement('p');
+    p.className = 'ui-subtitle';
+    p.textContent = 'CHOOSE A CHAMBER';
+
+    panel.appendChild(h1);
+    panel.appendChild(p);
+
+    const grid = document.createElement('div');
+    grid.className = 'ui-level-grid';
+
+    const cards = state.levelCards ?? [];
+    for (const card of cards) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ui-level-card';
+      btn.disabled = !card.unlocked;
+
+      const left = document.createElement('div');
+      const title = document.createElement('div');
+      title.className = 'ui-level-card-title';
+      title.textContent = `${card.index + 1}. ${card.name}`;
+      const desc = document.createElement('div');
+      desc.className = 'ui-level-card-desc';
+      desc.textContent = card.description;
+      left.appendChild(title);
+      left.appendChild(desc);
+
+      const right = document.createElement('div');
+      right.className = 'ui-level-card-meta';
+      const starsStr = card.completed ? '★'.repeat(card.stars) + '☆'.repeat(3 - card.stars) : (card.unlocked ? 'UNLOCKED' : 'LOCKED');
+      right.innerHTML = `<div>${card.difficulty}</div><div>${starsStr}</div>`;
+
+      btn.appendChild(left);
+      btn.appendChild(right);
+      if (card.unlocked) {
+        btn.addEventListener('click', () => this.callbacks.onSelectLevel(card.index));
+      }
+      grid.appendChild(btn);
+    }
+
+    panel.appendChild(grid);
 
     const stack = document.createElement('div');
     stack.className = 'ui-menu-stack';

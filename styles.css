@@ -153,6 +153,62 @@ body {
   font-size: 0.95rem;
 }
 
+.ui-level-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-bottom: 1rem;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.ui-level-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  padding: 0.7rem 0.95rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-brass);
+  background: rgba(16, 46, 70, 0.68);
+  color: var(--moonlight);
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.ui-level-card:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--crystal-cyan);
+  background: rgba(53, 214, 232, 0.16);
+}
+
+.ui-level-card:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  border-color: rgba(148, 163, 184, 0.2);
+}
+
+.ui-level-card-title {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--crystal-cyan);
+}
+
+.ui-level-card-desc {
+  font-size: 0.76rem;
+  opacity: 0.85;
+  margin-top: 0.15rem;
+}
+
+.ui-level-card-meta {
+  text-align: right;
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  color: var(--brass-gold);
+  white-space: nowrap;
+  margin-left: 0.75rem;
+}
+
 .ui-hud {
   position: absolute;
   inset: 0.85rem 1.1rem;

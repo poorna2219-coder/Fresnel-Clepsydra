@@ -3,7 +3,7 @@ import { Player } from './player.js';
 import { WaterSystem } from './waterSystem.js';
 import { PrismSystem } from './prismSystem.js';
 import { GateSystem } from './gateSystem.js';
-import { LevelManager } from './levelManager.js';
+import { LevelManager, LEVEL_META } from './levelManager.js';
 import { AudioManager } from './audio.js';
 import { UIManager } from './ui.js';
 import { Atmosphere, PALETTE } from './atmosphere.js';
@@ -145,6 +145,15 @@ export class Game {
       levelIndex: this.levelManager.currentIndex,
       levelCount: this.levelManager.getLevelCount(),
       levels: this.levelManager.levels,
+      levelCards: this.levelManager.levels.map((lvl, idx) => ({
+        index: idx,
+        name: lvl.name,
+        difficulty: LEVEL_META[idx]?.difficulty ?? 'NORMAL',
+        description: LEVEL_META[idx]?.description ?? '',
+        unlocked: this.levelManager.isUnlocked(idx),
+        completed: this.levelManager.isCompleted(idx),
+        stars: this.levelManager.getStars(idx),
+      })),
       levelName: level?.name ?? '',
       objective: level?.objective ?? '',
       waterRatio: this.waterSystem.getRatio(),
@@ -373,6 +382,7 @@ export class Game {
         this.gateSystem.exit &&
         aabbIntersects(this.player, this.gateSystem.exit)
       ) {
+        this.levelManager.completeLevel(this.levelManager.currentIndex, 3);
         if (this.levelManager.currentIndex === this.levelManager.getLevelCount() - 1) {
           this.audio.playBeaconVictory();
           this.setScene(SCENES.VICTORY);
