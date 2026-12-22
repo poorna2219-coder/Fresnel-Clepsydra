@@ -215,14 +215,15 @@ export class Game {
         const hit = this.player.findNearbyInteractable(
           this.prismSystem.prisms,
           this.gateSystem.gates,
-          level?.valves ?? []
+          this.waterSystem.valves
         );
         if (hit) {
           if (hit.type === 'prism') {
             hit.target.angle += Math.PI / 6;
             this.ui.showNotification('Crystal prism rotated.');
           } else if (hit.type === 'valve') {
-            this.ui.showNotification('Brass valve engaged.');
+            const isOpen = this.waterSystem.toggleValve(hit.target);
+            this.ui.showNotification(isOpen ? 'Brass valve opened.' : 'Brass valve closed.');
           } else if (hit.type === 'gate') {
             this.ui.showNotification(
               hit.target.isOpen ? 'Brass gate is unlocked.' : 'Gate locked — align Fresnel light.'

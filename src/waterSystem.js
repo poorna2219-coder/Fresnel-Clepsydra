@@ -1,3 +1,37 @@
+export class PipeConnection {
+  constructor(config = {}) {
+    this.id = config.id ?? `pipe-${Math.random().toString(36).slice(2, 7)}`;
+    this.fromId = config.fromId;
+    this.toId = config.toId;
+    this.type = config.type ?? 'pipe'; // 'pipe' | 'siphon'
+    this.rate = config.rate ?? 6;
+    this.networkId = config.networkId ?? 'default';
+    this.isOpen = config.isOpen ?? true;
+    this.siphonThreshold = config.siphonThreshold ?? 20;
+    this.pressure = 0;
+    this.flowing = false;
+  }
+}
+
+export class Valve {
+  constructor(config = {}) {
+    this.id = config.id ?? `valve-${Math.random().toString(36).slice(2, 7)}`;
+    this.x = config.x ?? 0;
+    this.y = config.y ?? 0;
+    this.pipeIds = Array.isArray(config.pipeIds)
+      ? config.pipeIds
+      : config.pipeId
+      ? [config.pipeId]
+      : [];
+    this.isOpen = Boolean(config.isOpen ?? false);
+  }
+
+  toggle() {
+    this.isOpen = !this.isOpen;
+    return this.isOpen;
+  }
+}
+
 export class WaterVessel {
   constructor(config = {}) {
     this.id = config.id ?? 'vessel-1';
@@ -47,6 +81,9 @@ export class WaterSystem {
   constructor() {
     this.vessels = [];
     this.vesselMap = new Map();
+    this.pipes = [];
+    this.pipeMap = new Map();
+    this.valves = [];
     this.drips = [];
     this.time = 0;
     this.dripTimer = 0;
@@ -58,6 +95,9 @@ export class WaterSystem {
     this.drips = [];
     this.vessels = [];
     this.vesselMap.clear();
+    this.pipes = [];
+    this.pipeMap.clear();
+    this.valves = [];
 
     const vesselConfigs = Array.isArray(config.vessels)
       ? config.vessels
@@ -83,7 +123,58 @@ export class WaterSystem {
       const vessel = new WaterVessel(vc);
       this.vessels.push(vessel);
       this.vesselMap.set(vessel.id, vessel);
+
+      // Backward-compatible pipe definitions on vessel.connectedPipes
+      for (const p of vessel.connectedPipes) {
+        const targetId = typeof p === 'string' ? p : p.targetId;
+        const rate = typeof p === 'string' ? 6 : (p.rate ?? 6);
+        const pipe = new PipeConnection({
+          id: `${vessel.id}->${targetId}`,
+          fromId: vessel.id,
+          toId: targetId,
+          type: p.type ?? 'pipe',
+          rate,
+          isOpen: p.isOpen ?? true,
+        });
+        this.pipes.push(pipe);
+        this.pipeMap.set(pipe.id, pipe);
+      }
     }
+
+    if (Array.isArray(config.pipes)) {
+      for (const pc of config.pipes) {
+        const pipe = new PipeConnection(pc);
+        this.pipes.push(pipe);
+        this.pipeMap.set(pipe.id, pipe);
+      }
+    }
+
+    if (Array.isArray(config.valves)) {
+      for (const vc of config.valves) {
+        const valve = new Valve(vc);
+        this.valves.push(valve);
+        for (const pid of valve.pipeIds) {
+          const pipe = this.pipeMap.get(pid);
+          if (pipe) {
+            pipe.isOpen = valve.isOpen;
+          }
+        }
+      }
+    }
+  }
+
+  toggleValve(valve) {
+    if (!valve) {
+      return false;
+    }
+    const open = valve.toggle();
+    for (const pid of valve.pipeIds) {
+      const pipe = this.pipeMap.get(pid);
+      if (pipe) {
+        pipe.isOpen = open;
+      }
+    }
+    return open;
   }
 
   getVessel(id) {
@@ -100,21 +191,42 @@ export class WaterSystem {
       if (netRate !== 0) {
         vessel.addWater(netRate * dt);
       }
+    }
 
-      // Water transfer through connected pipes
-      for (const pipe of vessel.connectedPipes) {
-        const targetId = typeof pipe === 'string' ? pipe : pipe.targetId;
-        const transferRate = typeof pipe === 'string' ? 8 : (pipe.rate ?? 8);
-        const target = this.vesselMap.get(targetId);
-        if (target && vessel.currentLevel > vessel.minLevel && target.currentLevel < target.maxCapacity) {
-          const moved = vessel.removeWater(transferRate * dt);
-          const accepted = target.addWater(moved);
-          if (accepted < moved) {
-            vessel.addWater(moved - accepted);
-          }
-        }
+    // Pipe & siphon transfer with pressure simulation and overflow/negative safeguards
+    for (const pipe of this.pipes) {
+      const from = this.vesselMap.get(pipe.fromId);
+      const to = this.vesselMap.get(pipe.toId);
+      pipe.flowing = false;
+      pipe.pressure = 0;
+
+      if (!from || !to || !pipe.isOpen) {
+        continue;
       }
 
+      if (pipe.type === 'siphon' && from.currentLevel < pipe.siphonThreshold) {
+        continue;
+      }
+
+      const available = Math.max(0, from.currentLevel - from.minLevel);
+      const headroom = Math.max(0, to.maxCapacity - to.currentLevel);
+      if (available <= 0 || headroom <= 0) {
+        continue;
+      }
+
+      const headDiff = Math.max(0.2, (from.getRatio() - to.getRatio() + 1) * 0.5);
+      pipe.pressure = Math.min(1.5, headDiff);
+      const desired = pipe.rate * pipe.pressure * dt;
+      const actual = Math.min(desired, available, headroom);
+
+      if (actual > 0) {
+        from.removeWater(actual);
+        to.addWater(actual);
+        pipe.flowing = true;
+      }
+    }
+
+    for (const vessel of this.vessels) {
       vessel.active = vessel.isTargetMet();
     }
 
@@ -165,25 +277,68 @@ export class WaterSystem {
   }
 
   render(ctx) {
-    // Render connecting pipes first
-    for (const vessel of this.vessels) {
-      for (const pipe of vessel.connectedPipes) {
-        const targetId = typeof pipe === 'string' ? pipe : pipe.targetId;
-        const target = this.vesselMap.get(targetId);
-        if (!target) {
-          continue;
-        }
-        ctx.strokeStyle = '#E5A83B';
-        ctx.lineWidth = 6;
-        ctx.beginPath();
-        ctx.moveTo(vessel.x + vessel.w, vessel.y + vessel.h * 0.75);
-        ctx.lineTo(target.x, target.y + target.h * 0.75);
-        ctx.stroke();
-
-        ctx.strokeStyle = 'rgba(53, 214, 232, 0.5)';
-        ctx.lineWidth = 2;
-        ctx.stroke();
+    // Render pipes and siphons
+    for (const pipe of this.pipes) {
+      const from = this.vesselMap.get(pipe.fromId);
+      const to = this.vesselMap.get(pipe.toId);
+      if (!from || !to) {
+        continue;
       }
+
+      const x1 = from.x + from.w;
+      const y1 = from.y + from.h * 0.72;
+      const x2 = to.x;
+      const y2 = to.y + to.h * 0.72;
+
+      ctx.save();
+      ctx.strokeStyle = pipe.isOpen ? '#E5A83B' : '#334155';
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      if (pipe.type === 'siphon') {
+        const midX = (x1 + x2) / 2;
+        const archY = Math.min(from.y, to.y) - 28;
+        ctx.moveTo(x1, y1);
+        ctx.quadraticCurveTo(midX, archY, x2, y2);
+      } else {
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+      }
+      ctx.stroke();
+
+      // Animated water flow inside active pipes
+      if (pipe.flowing) {
+        ctx.strokeStyle = '#35D6E8';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([10, 8]);
+        ctx.lineDashOffset = -this.time * 48 * Math.max(0.5, pipe.pressure);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
+    }
+
+    // Render controllable valves
+    for (const valve of this.valves) {
+      ctx.save();
+      ctx.translate(valve.x, valve.y);
+      ctx.fillStyle = '#07172B';
+      ctx.strokeStyle = valve.isOpen ? '#35D6E8' : '#F47769';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Brass valve spokes
+      ctx.strokeStyle = '#E5A83B';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-8, 0);
+      ctx.lineTo(8, 0);
+      ctx.moveTo(0, -8);
+      ctx.lineTo(0, 8);
+      ctx.stroke();
+      ctx.restore();
     }
 
     // Render each vessel
