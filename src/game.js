@@ -145,7 +145,7 @@ export class Game {
       waterRatio: this.waterSystem.getRatio(),
       waterCurrent: this.waterSystem.getTotalLevel(),
       waterMax: this.waterSystem.getTotalCapacity(),
-      beaconEnergy: this.prismSystem.prisms.length > 0 ? 1 : 0,
+      beaconEnergy: this.prismSystem.getBeaconEnergy(),
       fogIntensity: level?.fogIntensity ?? 0.35,
       gateOpen: this.gateSystem.gates.some((g) => g.isOpen),
       muted: this.audio.muted,
@@ -161,7 +161,11 @@ export class Game {
 
     this.player.reset(level.spawn);
     this.waterSystem.reset(level.water);
-    this.prismSystem.reset(level.prisms);
+    this.prismSystem.reset({
+      emitter: level.emitter,
+      prisms: level.prisms,
+      receivers: level.receivers,
+    });
     this.gateSystem.reset(level.gates);
     this.setScene(SCENES.PLAYING);
   }
@@ -242,7 +246,7 @@ export class Game {
         waterRatio: this.waterSystem.getRatio(),
         waterCurrent: this.waterSystem.getTotalLevel(),
         waterMax: this.waterSystem.getTotalCapacity(),
-        beaconEnergy: this.prismSystem.prisms.length > 0 ? 1 : 0,
+        beaconEnergy: this.prismSystem.getBeaconEnergy(),
         fogIntensity: level?.fogIntensity ?? 0.35,
         gateOpen: this.gateSystem.gates.some((g) => g.isOpen),
       });

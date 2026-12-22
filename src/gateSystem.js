@@ -5,17 +5,26 @@ export class GateSystem {
   }
 
   reset(gates = []) {
-    this.gates = gates.map((g) => ({
+    this.gates = gates.map((g, i) => ({
+      id: g.id ?? `gate-${i + 1}`,
       x: g.x,
       y: g.y,
       w: g.w ?? 24,
       h: g.h ?? 96,
       isOpen: Boolean(g.isOpen),
+      requiresWater: Boolean(g.requiresWater),
     }));
   }
 
-  update(dt, _prismSystem, _waterSystem) {
+  update(dt, prismSystem, waterSystem) {
     this.time += dt;
+    const receivers = prismSystem?.receivers ?? [];
+    for (const gate of this.gates) {
+      const linked = receivers.filter((r) => !r.targetGateId || r.targetGateId === gate.id);
+      const lightOk = linked.length > 0 && linked.every((r) => r.activated);
+      const waterOk = !gate.requiresWater || (waterSystem && waterSystem.areAllTargetsMet());
+      gate.isOpen = lightOk && waterOk;
+    }
   }
 
   render(ctx) {
