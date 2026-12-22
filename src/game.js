@@ -7,6 +7,7 @@ import { LevelManager } from './levelManager.js';
 import { AudioManager } from './audio.js';
 import { UIManager } from './ui.js';
 import { Atmosphere, PALETTE } from './atmosphere.js';
+import { aabbIntersects } from './collision.js';
 
 export const LOGICAL_WIDTH = 1280;
 export const LOGICAL_HEIGHT = 720;
@@ -166,7 +167,7 @@ export class Game {
       prisms: level.prisms,
       receivers: level.receivers,
     });
-    this.gateSystem.reset(level.gates);
+    this.gateSystem.reset(level.gates, level.exit);
     this.setScene(SCENES.PLAYING);
   }
 
@@ -213,7 +214,11 @@ export class Game {
       }
 
       const level = this.levelManager.getCurrentLevel();
-      this.player.update(dt, this.input, level);
+      const levelWithGates = {
+        ...level,
+        platforms: [...(level?.platforms ?? []), ...this.gateSystem.getClosedColliders()],
+      };
+      this.player.update(dt, this.input, levelWithGates);
 
       if (this.input.wasPressed('KeyE')) {
         const hit = this.player.findNearbyInteractable(
@@ -238,7 +243,17 @@ export class Game {
 
       this.waterSystem.update(dt);
       this.prismSystem.update(dt);
-      this.gateSystem.update(dt, this.prismSystem, this.waterSystem);
+      this.gateSystem.update(dt, this.prismSystem, this.waterSystem, this.audio);
+
+      if (
+        this.gateSystem.exitUnlocked &&
+        this.gateSystem.exit &&
+        aabbIntersects(this.player, this.gateSystem.exit)
+      ) {
+        this.setScene(SCENES.LEVEL_COMPLETE);
+        this.input.endFrame();
+        return;
+      }
       this.ui.updateHud({
         levelIndex: this.levelManager.currentIndex,
         levelName: level?.name ?? '',

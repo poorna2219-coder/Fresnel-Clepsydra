@@ -73,4 +73,26 @@ export class AudioManager {
       this.masterGain.gain.setTargetAtTime(target, this.context.currentTime, 0.05);
     }
   }
+
+  playMechanicalClick() {
+    if (this.muted) {
+      return;
+    }
+    this.unlock();
+    if (!this.context || !this.masterGain) {
+      return;
+    }
+    const now = this.context.currentTime;
+    const osc = this.context.createOscillator();
+    const gain = this.context.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(180, now);
+    osc.frequency.exponentialRampToValueAtTime(75, now + 0.14);
+    gain.gain.setValueAtTime(0.22, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+    osc.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start(now);
+    osc.stop(now + 0.16);
+  }
 }
