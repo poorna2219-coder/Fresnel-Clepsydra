@@ -13,6 +13,9 @@ export class Atmosphere {
     this.width = width;
     this.height = height;
     this.time = 0;
+    this.baseFog = 0.25;
+    this.currentFog = 0.25;
+    this.heavyFogWarning = false;
 
     this.stars = Array.from({ length: 55 }, (_, i) => ({
       x: ((i * 197) % width),
@@ -39,8 +42,13 @@ export class Atmosphere {
     }));
   }
 
-  update(dt) {
+  update(dt, baseFogIntensity = 0.25) {
     this.time += dt;
+    this.baseFog = baseFogIntensity;
+    // Dynamic fog wave that oscillates around the level's base fog intensity
+    const wave = Math.sin(this.time * 0.45) * 0.18;
+    this.currentFog = Math.min(0.95, Math.max(0, this.baseFog + wave));
+    this.heavyFogWarning = this.baseFog >= 0.5 && this.currentFog >= 0.68;
 
     for (const fog of this.fogParticles) {
       fog.x += fog.speed * dt;
@@ -199,9 +207,11 @@ export class Atmosphere {
   }
 
   renderFog(ctx) {
+    const fogScale = Math.max(0.15, this.currentFog * 1.8);
     for (const fog of this.fogParticles) {
+      const alpha = Math.min(0.32, fog.alpha * fogScale);
       const grad = ctx.createRadialGradient(fog.x, fog.y, 4, fog.x, fog.y, fog.radius);
-      grad.addColorStop(0, `rgba(184, 200, 223, ${fog.alpha})`);
+      grad.addColorStop(0, `rgba(184, 200, 223, ${alpha.toFixed(3)})`);
       grad.addColorStop(1, 'rgba(184, 200, 223, 0)');
       ctx.fillStyle = grad;
       ctx.beginPath();
@@ -211,6 +221,29 @@ export class Atmosphere {
   }
 
   renderForegroundLighting(ctx) {
+    // Optical refraction distortion bands when fog is active
+    if (this.currentFog > 0.35) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(53, 214, 232, ${(this.currentFog * 0.08).toFixed(3)})`;
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 3; i++) {
+        const y = 260 + i * 110 + Math.sin(this.time * 1.2 + i) * 18;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.bezierCurveTo(this.width * 0.33, y - 14, this.width * 0.66, y + 14, this.width, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Fog warning indicator
+    if (this.heavyFogWarning) {
+      const pulse = 0.5 + 0.5 * Math.sin(this.time * 5);
+      ctx.save();
+      ctx.fillStyle = `rgba(244, 119, 105, ${(0.12 * pulse).toFixed(3)})`;
+      ctx.fillRect(0, 0, this.width, 6);
+      ctx.restore();
+    }
     // Bioluminescent / celestial motes
     for (const mote of this.motes) {
       const pulse = 0.4 + 0.5 * Math.sin(this.time * 2.4 + mote.phase);

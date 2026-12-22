@@ -196,7 +196,8 @@ export class Game {
   }
 
   update(dt) {
-    this.atmosphere.update(dt);
+    const currentLevel = this.levelManager.getCurrentLevel();
+    this.atmosphere.update(dt, currentLevel?.fogIntensity ?? 0.25);
 
     if (this.input.wasPressed('Escape')) {
       if (this.scene === SCENES.PLAYING) {
@@ -275,7 +276,7 @@ export class Game {
         waterCurrent: this.waterSystem.getTotalLevel(),
         waterMax: this.waterSystem.getTotalCapacity(),
         beaconEnergy: this.prismSystem.getBeaconEnergy(),
-        fogIntensity: level?.fogIntensity ?? 0.35,
+        fogIntensity: this.atmosphere.currentFog,
         gateOpen: this.gateSystem.gates.some((g) => g.isOpen),
       });
     }
