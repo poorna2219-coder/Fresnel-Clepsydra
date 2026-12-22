@@ -13,6 +13,10 @@ export const LOGICAL_HEIGHT = 720;
 
 export const SCENES = {
   MENU: 'menu',
+  LEVEL_SELECT: 'levelSelect',
+  HOW_TO_PLAY: 'howToPlay',
+  SETTINGS: 'settings',
+  CREDITS: 'credits',
   PLAYING: 'playing',
   PAUSED: 'paused',
   LEVEL_COMPLETE: 'levelComplete',
@@ -41,7 +45,32 @@ export class Game {
     this.levelManager = new LevelManager();
     this.atmosphere = new Atmosphere(LOGICAL_WIDTH, LOGICAL_HEIGHT);
     this.ui = new UIManager(this.uiOverlay, {
-      onStart: () => this.startLevel(0),
+      onStart: () => {
+        this.audio.startMusic();
+        this.startLevel(0);
+      },
+      onLevelSelect: () => {
+        this.audio.startMusic();
+        this.setScene(SCENES.LEVEL_SELECT);
+      },
+      onSelectLevel: (idx) => {
+        this.audio.startMusic();
+        this.startLevel(idx);
+      },
+      onHowToPlay: () => {
+        this.audio.startMusic();
+        this.setScene(SCENES.HOW_TO_PLAY);
+      },
+      onSettings: () => {
+        this.audio.startMusic();
+        this.setScene(SCENES.SETTINGS);
+      },
+      onCredits: () => {
+        this.audio.startMusic();
+        this.setScene(SCENES.CREDITS);
+      },
+      onToggleMute: (muted) => this.audio.setMuted(muted),
+      onVolumeChange: (vol) => this.audio.setVolume(vol),
       onResume: () => this.setScene(SCENES.PLAYING),
       onRestart: () => this.startLevel(this.levelManager.currentIndex),
       onNextLevel: () => this.nextLevel(),
@@ -108,8 +137,11 @@ export class Game {
     this.ui.renderScene(this.scene, {
       levelIndex: this.levelManager.currentIndex,
       levelCount: this.levelManager.getLevelCount(),
+      levels: this.levelManager.levels,
       levelName: this.levelManager.getCurrentLevel()?.name ?? '',
       waterRatio: this.waterSystem.getRatio(),
+      muted: this.audio.muted,
+      volume: this.audio.volume,
     });
   }
 
@@ -185,10 +217,17 @@ export class Game {
     ctx.fillStyle = PALETTE.midnightNavy;
     ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
 
-    const parallax = this.scene === SCENES.MENU ? 0 : (this.player.x - LOGICAL_WIDTH * 0.5) * 0.12;
+    const isMenuScene =
+      this.scene === SCENES.MENU ||
+      this.scene === SCENES.LEVEL_SELECT ||
+      this.scene === SCENES.HOW_TO_PLAY ||
+      this.scene === SCENES.SETTINGS ||
+      this.scene === SCENES.CREDITS;
+
+    const parallax = isMenuScene ? 0 : (this.player.x - LOGICAL_WIDTH * 0.5) * 0.12;
     this.atmosphere.renderBackground(ctx, parallax);
 
-    if (this.scene !== SCENES.MENU) {
+    if (!isMenuScene) {
       const level = this.levelManager.getCurrentLevel();
       this.renderLevelGeometry(ctx, level);
       this.waterSystem.render(ctx);
