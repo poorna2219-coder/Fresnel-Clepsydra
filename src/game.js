@@ -214,6 +214,17 @@ export class Game {
       }
 
       const level = this.levelManager.getCurrentLevel();
+      if (level && Array.isArray(level.platforms)) {
+        for (const plat of level.platforms) {
+          if (plat.moveRangeX || plat.moveRangeY) {
+            plat.baseX = plat.baseX ?? plat.x;
+            plat.baseY = plat.baseY ?? plat.y;
+            plat.phase = (plat.phase ?? 0) + dt * (plat.moveSpeed ?? 1.4);
+            plat.x = plat.baseX + Math.sin(plat.phase) * (plat.moveRangeX ?? 0);
+            plat.y = plat.baseY + Math.sin(plat.phase) * (plat.moveRangeY ?? 0);
+          }
+        }
+      }
       const levelWithGates = {
         ...level,
         platforms: [...(level?.platforms ?? []), ...this.gateSystem.getClosedColliders()],
