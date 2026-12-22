@@ -203,52 +203,124 @@ export class UIManager {
 
     const p = document.createElement('p');
     p.className = 'ui-subtitle';
-    p.textContent = 'AUDIO & DISPLAY';
+    p.textContent = 'AUDIO, DISPLAY & ACCESSIBILITY';
 
     panel.appendChild(h1);
     panel.appendChild(p);
 
-    const muteRow = document.createElement('div');
-    muteRow.className = 'ui-setting-row';
-    const muteLabel = document.createElement('span');
-    muteLabel.textContent = 'Ambient Music';
-    const muteBtn = document.createElement('button');
-    muteBtn.type = 'button';
-    muteBtn.className = 'ui-button';
-    muteBtn.textContent = state.muted ? 'MUTED' : 'ON';
-    muteBtn.addEventListener('click', () => {
-      const nextMuted = !state.muted;
-      state.muted = nextMuted;
-      this.callbacks.onToggleMute(nextMuted);
-      muteBtn.textContent = nextMuted ? 'MUTED' : 'ON';
+    const addToggleRow = (label, initial, onToggle) => {
+      const row = document.createElement('div');
+      row.className = 'ui-setting-row';
+      const lbl = document.createElement('span');
+      lbl.textContent = label;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ui-button';
+      let current = Boolean(initial);
+      btn.textContent = current ? 'ON' : 'OFF';
+      btn.addEventListener('click', () => {
+        current = !current;
+        btn.textContent = current ? 'ON' : 'OFF';
+        onToggle(current);
+      });
+      row.appendChild(lbl);
+      row.appendChild(btn);
+      panel.appendChild(row);
+    };
+
+    const addSliderRow = (label, initial, onChange) => {
+      const row = document.createElement('div');
+      row.className = 'ui-setting-row';
+      const lbl = document.createElement('span');
+      lbl.textContent = label;
+      const input = document.createElement('input');
+      input.type = 'range';
+      input.min = '0';
+      input.max = '1';
+      input.step = '0.05';
+      input.value = String(initial ?? 0.5);
+      input.addEventListener('input', (e) => onChange(parseFloat(e.target.value)));
+      row.appendChild(lbl);
+      row.appendChild(input);
+      panel.appendChild(row);
+    };
+
+    addToggleRow('Audio Enabled', !state.muted, (enabled) => this.callbacks.onToggleMute(!enabled));
+    addSliderRow('Master Volume', state.volume, (v) => this.callbacks.onVolumeChange(v));
+    addSliderRow('Music Volume', state.musicVolume, (v) => this.callbacks.onMusicVolumeChange(v));
+    addSliderRow('SFX Volume', state.sfxVolume, (v) => this.callbacks.onSfxVolumeChange(v));
+    addToggleRow('Screen Shake', state.screenShake, (v) => this.callbacks.onScreenShakeChange(v));
+    addToggleRow('Reduced Effects', state.reducedEffects, (v) => this.callbacks.onReducedEffectsChange(v));
+
+    // Graphics Quality row
+    const gfxRow = document.createElement('div');
+    gfxRow.className = 'ui-setting-row';
+    const gfxLbl = document.createElement('span');
+    gfxLbl.textContent = 'Graphics Quality';
+    const gfxBtn = document.createElement('button');
+    gfxBtn.type = 'button';
+    gfxBtn.className = 'ui-button';
+    const qualities = ['HIGH', 'MEDIUM', 'LOW'];
+    let qIdx = Math.max(0, qualities.indexOf((state.graphicsQuality ?? 'HIGH').toUpperCase()));
+    gfxBtn.textContent = qualities[qIdx];
+    gfxBtn.addEventListener('click', () => {
+      qIdx = (qIdx + 1) % qualities.length;
+      gfxBtn.textContent = qualities[qIdx];
+      this.callbacks.onGraphicsQualityChange(qualities[qIdx]);
     });
-    muteRow.appendChild(muteLabel);
-    muteRow.appendChild(muteBtn);
+    gfxRow.appendChild(gfxLbl);
+    gfxRow.appendChild(gfxBtn);
+    panel.appendChild(gfxRow);
 
-    const volRow = document.createElement('div');
-    volRow.className = 'ui-setting-row';
-    const volLabel = document.createElement('span');
-    volLabel.textContent = 'Master Volume';
-    const volInput = document.createElement('input');
-    volInput.type = 'range';
-    volInput.min = '0';
-    volInput.max = '1';
-    volInput.step = '0.05';
-    volInput.value = String(state.volume ?? 0.4);
-    volInput.addEventListener('input', (e) => {
-      this.callbacks.onVolumeChange(parseFloat(e.target.value));
-    });
-    volRow.appendChild(volLabel);
-    volRow.appendChild(volInput);
-
-    panel.appendChild(muteRow);
-    panel.appendChild(volRow);
-
+    // Fullscreen & Reset Progress
     const stack = document.createElement('div');
     stack.className = 'ui-menu-stack';
+
+    const fsBtn = document.createElement('button');
+    fsBtn.type = 'button';
+    fsBtn.className = 'ui-button';
+    fsBtn.textContent = 'TOGGLE FULLSCREEN';
+    fsBtn.addEventListener('click', this.callbacks.onToggleFullscreen);
+    stack.appendChild(fsBtn);
+
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'ui-button';
+    resetBtn.textContent = 'RESET PROGRESS';
+
+    const confirmBox = document.createElement('div');
+    confirmBox.style.display = 'none';
+    confirmBox.style.marginTop = '0.4rem';
+    confirmBox.innerHTML = '<div class="ui-info-text" style="text-align:center;margin-bottom:0.4rem;">Erase all saved level progress?</div>';
+    const confirmYes = document.createElement('button');
+    confirmYes.type = 'button';
+    confirmYes.className = 'ui-button';
+    confirmYes.textContent = 'CONFIRM RESET';
+    confirmYes.addEventListener('click', () => {
+      this.callbacks.onResetProgress();
+      confirmBox.style.display = 'none';
+      resetBtn.textContent = 'PROGRESS RESET';
+    });
+    const confirmNo = document.createElement('button');
+    confirmNo.type = 'button';
+    confirmNo.className = 'ui-button';
+    confirmNo.textContent = 'CANCEL';
+    confirmNo.addEventListener('click', () => {
+      confirmBox.style.display = 'none';
+    });
+    confirmBox.appendChild(confirmYes);
+    confirmBox.appendChild(confirmNo);
+
+    resetBtn.addEventListener('click', () => {
+      confirmBox.style.display = 'block';
+    });
+
+    stack.appendChild(resetBtn);
+    stack.appendChild(confirmBox);
+
     const backBtn = document.createElement('button');
     backBtn.type = 'button';
-    backBtn.className = 'ui-button';
+    backBtn.className = 'ui-button ui-button-primary';
     backBtn.textContent = 'BACK TO MENU';
     backBtn.addEventListener('click', this.callbacks.onMenu);
     stack.appendChild(backBtn);

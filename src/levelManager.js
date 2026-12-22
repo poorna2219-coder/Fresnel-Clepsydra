@@ -46,6 +46,12 @@ export class LevelManager {
     }
   }
 
+  resetProgress() {
+    this.progress = { unlocked: [0], completed: {} };
+    this.currentIndex = 0;
+    this.saveProgress();
+  }
+
   isUnlocked(index) {
     return this.progress.unlocked.includes(index);
   }

@@ -40,6 +40,7 @@ export class Game {
     this.shakeTime = 0;
     this.shakeMagnitude = 0;
     this.celebrationParticles = [];
+    this.settings = this.loadDisplaySettings();
 
     this.input = new InputManager(this.canvas, LOGICAL_WIDTH, LOGICAL_HEIGHT);
     this.audio = new AudioManager();
@@ -76,6 +77,22 @@ export class Game {
       },
       onToggleMute: (muted) => this.audio.setMuted(muted),
       onVolumeChange: (vol) => this.audio.setVolume(vol),
+      onMusicVolumeChange: (vol) => this.audio.setMusicVolume(vol),
+      onSfxVolumeChange: (vol) => this.audio.setSfxVolume(vol),
+      onScreenShakeChange: (v) => {
+        this.settings.screenShake = v;
+        this.saveDisplaySettings();
+      },
+      onReducedEffectsChange: (v) => {
+        this.settings.reducedEffects = v;
+        this.saveDisplaySettings();
+      },
+      onGraphicsQualityChange: (q) => {
+        this.settings.graphicsQuality = q;
+        this.saveDisplaySettings();
+      },
+      onToggleFullscreen: () => this.toggleFullscreen(),
+      onResetProgress: () => this.levelManager.resetProgress(),
       onPause: () => this.setScene(SCENES.PAUSED),
       onResume: () => this.setScene(SCENES.PLAYING),
       onRestart: () => this.startLevel(this.levelManager.currentIndex),
@@ -164,7 +181,40 @@ export class Game {
       gateOpen: this.gateSystem.gates.some((g) => g.isOpen),
       muted: this.audio.muted,
       volume: this.audio.volume,
+      musicVolume: this.audio.musicVolume,
+      sfxVolume: this.audio.sfxVolume,
+      screenShake: this.settings.screenShake,
+      reducedEffects: this.settings.reducedEffects,
+      graphicsQuality: this.settings.graphicsQuality,
     });
+  }
+
+  loadDisplaySettings() {
+    try {
+      const raw = localStorage.getItem('fresnel_clepsydra_settings');
+      if (raw) {
+        return { screenShake: true, reducedEffects: false, graphicsQuality: 'HIGH', ...JSON.parse(raw) };
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    return { screenShake: true, reducedEffects: false, graphicsQuality: 'HIGH' };
+  }
+
+  saveDisplaySettings() {
+    try {
+      localStorage.setItem('fresnel_clepsydra_settings', JSON.stringify(this.settings));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
   }
 
   async startLevel(index) {
@@ -231,6 +281,9 @@ export class Game {
   }
 
   triggerScreenShake(magnitude = 4, duration = 0.22) {
+    if (!this.settings.screenShake || this.settings.reducedEffects) {
+      return;
+    }
     this.shakeMagnitude = Math.max(this.shakeMagnitude, magnitude);
     this.shakeTime = Math.max(this.shakeTime, duration);
   }
