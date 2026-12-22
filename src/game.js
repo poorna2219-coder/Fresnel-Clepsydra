@@ -37,6 +37,9 @@ export class Game {
 
     this.scale = 1;
     this.dpr = 1;
+    this.shakeTime = 0;
+    this.shakeMagnitude = 0;
+    this.celebrationParticles = [];
 
     this.input = new InputManager(this.canvas, LOGICAL_WIDTH, LOGICAL_HEIGHT);
     this.audio = new AudioManager();
@@ -218,6 +221,26 @@ export class Game {
     this.ui.showNotification('Restored from last checkpoint.');
   }
 
+  triggerScreenShake(magnitude = 4, duration = 0.22) {
+    this.shakeMagnitude = Math.max(this.shakeMagnitude, magnitude);
+    this.shakeTime = Math.max(this.shakeTime, duration);
+  }
+
+  spawnCelebrationParticles(x, y, count = 24) {
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+      const speed = 70 + Math.random() * 140;
+      this.celebrationParticles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 40,
+        life: 0.9 + Math.random() * 0.5,
+        color: i % 2 === 0 ? '#35D6E8' : '#E5A83B',
+      });
+    }
+  }
+
   loop(timestamp) {
     if (!this.isRunning) {
       return;
@@ -236,6 +259,24 @@ export class Game {
   update(dt) {
     const currentLevel = this.levelManager.getCurrentLevel();
     this.atmosphere.update(dt, currentLevel?.fogIntensity ?? 0.25);
+
+    if (this.shakeTime > 0) {
+      this.shakeTime = Math.max(0, this.shakeTime - dt);
+      if (this.shakeTime === 0) {
+        this.shakeMagnitude = 0;
+      }
+    }
+
+    for (let i = this.celebrationParticles.length - 1; i >= 0; i--) {
+      const p = this.celebrationParticles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 260 * dt;
+      p.life -= dt;
+      if (p.life <= 0) {
+        this.celebrationParticles.splice(i, 1);
+      }
+    }
 
     if (this.input.wasPressed('Escape')) {
       if (this.scene === SCENES.PLAYING) {
@@ -307,6 +348,11 @@ export class Game {
       if (openCount > this._openedGatesCount) {
         this._openedGatesCount = openCount;
         this.saveCheckpoint();
+        this.triggerScreenShake(4.5, 0.22);
+        const lastGate = this.gateSystem.gates.find((g) => g.isOpen);
+        if (lastGate) {
+          this.spawnCelebrationParticles(lastGate.x + lastGate.w / 2, lastGate.y + lastGate.h / 2, 20);
+        }
         this.ui.showNotification(`Checkpoint saved (${openCount}/${this.gateSystem.gates.length} gates unlocked).`);
       }
 
@@ -357,6 +403,12 @@ export class Game {
     ctx.save();
     ctx.scale(this.dpr, this.dpr);
 
+    if (this.shakeTime > 0) {
+      const sx = (Math.random() - 0.5) * 2 * this.shakeMagnitude;
+      const sy = (Math.random() - 0.5) * 2 * this.shakeMagnitude;
+      ctx.translate(sx, sy);
+    }
+
     ctx.fillStyle = PALETTE.midnightNavy;
     ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
 
@@ -377,6 +429,16 @@ export class Game {
       this.prismSystem.render(ctx);
       this.gateSystem.render(ctx);
       this.player.render(ctx);
+
+      // Render puzzle-completion celebration particles
+      for (const p of this.celebrationParticles) {
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
     }
 
     this.atmosphere.renderForegroundLighting(ctx);
