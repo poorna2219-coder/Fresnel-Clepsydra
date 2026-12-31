@@ -568,12 +568,83 @@
     updateHUD();
   }
 
+  // Coastal environment state for in-game canvas
+  const gameStars = Array.from({ length: 45 }, () => ({
+    x: Math.random() * W,
+    y: Math.random() * (H * 0.55),
+    r: 0.6 + Math.random() * 1.3,
+    phase: Math.random() * Math.PI * 2
+  }));
+  let lightningAlpha = 0;
+  let nextLightning = 5 + Math.random() * 7;
+
   // Render scene
   function draw() {
+    const t = performance.now() / 1000;
     ctx.clearRect(0, 0, W, H);
 
-    // Subtle blueprint grid
-    ctx.strokeStyle = "rgba(78, 242, 255, 0.04)";
+    // Coastal twilight sky
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#050a14");
+    sky.addColorStop(0.55, "#0c192c");
+    sky.addColorStop(1, "#122942");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // Atmospheric lightning flash
+    if (t > nextLightning) {
+      lightningAlpha = 0.28 + Math.random() * 0.22;
+      nextLightning = t + 6 + Math.random() * 9;
+    }
+    if (lightningAlpha > 0.005) {
+      ctx.fillStyle = `rgba(180, 225, 255, ${lightningAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H * 0.65);
+      lightningAlpha *= 0.88;
+    }
+
+    // Twinkling stars
+    for (const s of gameStars) {
+      const a = 0.25 + 0.45 * Math.sin(t * 1.4 + s.phase);
+      ctx.fillStyle = `rgba(210, 235, 255, ${a.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Distant coastal headland silhouette
+    ctx.fillStyle = "rgba(8, 15, 26, 0.72)";
+    ctx.beginPath();
+    ctx.moveTo(0, 500);
+    ctx.lineTo(140, 440);
+    ctx.lineTo(310, 475);
+    ctx.lineTo(480, 455);
+    ctx.lineTo(660, 490);
+    ctx.lineTo(860, 445);
+    ctx.lineTo(W, 480);
+    ctx.lineTo(W, H);
+    ctx.lineTo(0, H);
+    ctx.closePath();
+    ctx.fill();
+
+    // Animated ocean waves at the bottom
+    const oceanLayers = [
+      { y: 585, amp: 6, freq: 0.015, speed: 1.2, color: "rgba(12, 42, 74, 0.75)" },
+      { y: 612, amp: 8, freq: 0.02, speed: 1.7, color: "rgba(18, 66, 110, 0.85)" }
+    ];
+    for (const w of oceanLayers) {
+      ctx.fillStyle = w.color;
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      for (let x = 0; x <= W; x += 20) {
+        ctx.lineTo(x, w.y + Math.sin(x * w.freq + t * w.speed) * w.amp);
+      }
+      ctx.lineTo(W, H);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Subtle optical grid
+    ctx.strokeStyle = "rgba(78, 242, 255, 0.035)";
     ctx.lineWidth = 1;
     for (let x = 0; x < W; x += 44) {
       ctx.beginPath();
@@ -626,24 +697,36 @@
       ctx.restore();
     }
 
-    // Draw emitters
+    // Draw Lighthouse Beacon Prisms (emitters)
     for (const e of levelData.emitters) {
       ctx.save();
       ctx.translate(e.x, e.y);
       ctx.rotate(e.angle);
-      ctx.fillStyle = "#d4a853";
-      ctx.strokeStyle = "#7a5f2c";
+
+      // Stone/brass pedestal ring
+      ctx.fillStyle = "#1b2738";
+      ctx.strokeStyle = "#d4a853";
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.roundRect(-18, -12, 32, 24, 6);
+      ctx.arc(0, 0, 20, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
+      // Prism housing
+      ctx.fillStyle = "#d4a853";
+      ctx.beginPath();
+      ctx.roundRect(-14, -10, 28, 20, 5);
+      ctx.fill();
+
+      // Glowing beacon core
       ctx.fillStyle = e.color;
       ctx.shadowColor = e.color;
-      ctx.shadowBlur = 14;
+      ctx.shadowBlur = 18;
       ctx.beginPath();
-      ctx.arc(12, 0, 6, 0, Math.PI * 2);
+      ctx.moveTo(14, 0);
+      ctx.lineTo(6, -7);
+      ctx.lineTo(6, 7);
+      ctx.closePath();
       ctx.fill();
       ctx.restore();
     }
@@ -665,13 +748,22 @@
       ctx.restore();
     }
 
-    // Draw vessels
+    // Draw coastal platforms & Clepsydra vessels
     for (const v of levelData.vessels) {
       const x = v.x - v.w / 2;
       const y = v.y - v.h / 2;
       const pct = Math.min(1, v.fill / v.target);
 
       ctx.save();
+      // Stone & brass coastal platform beneath vessel
+      ctx.fillStyle = "#182334";
+      ctx.strokeStyle = "#7a5f2c";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(x - 10, y + v.h + 2, v.w + 20, 14, 5);
+      ctx.fill();
+      ctx.stroke();
+
       // Glass body
       ctx.fillStyle = "rgba(12, 22, 36, 0.85)";
       ctx.strokeStyle = pct >= 1 ? "#ffd86b" : v.illuminated ? "#4ef2ff" : "#d4a853";
