@@ -232,10 +232,11 @@
       name: src.name,
       timeLimit: src.timeLimit,
       emitters: src.emitters.map(e => ({ ...e })),
-      spouts: src.spouts.map(s => ({ ...s, timer: Math.random() * 0.4 })),
+      spouts: src.spouts.map(s => ({ ...s, timer: Math.random() * 0.4, flowMode: 1 })), // 0=paused, 1=normal, 2=fast
       vessels: src.vessels.map(v => ({ ...v, fill: 0, illuminated: false })),
       optics: src.optics.map(o => ({ ...o })),
-      walls: src.walls.map(w => ({ ...w }))
+      walls: src.walls.map(w => ({ ...w })),
+      gate: src.vessels.length > 1 ? { x: W - 90, y: 540, open: false } : null
     };
     timeLeft = src.timeLimit;
     droplets = [];
@@ -562,11 +563,12 @@
 
     traceRays();
 
-    // Spawn droplets from spouts
+    // Spawn droplets from water-drip siphons
     for (const s of levelData.spouts) {
+      if (s.flowMode === 0) continue; // paused
       s.timer -= dt;
       if (s.timer <= 0) {
-        s.timer = s.rate;
+        s.timer = s.flowMode === 2 ? s.rate * 0.5 : s.rate;
         droplets.push({
           x: s.x + (Math.random() - 0.5) * 6,
           y: s.y + 18,
@@ -639,6 +641,21 @@
       p.y += p.vy * dt;
       p.life -= dt;
       if (p.life <= 0) particles.splice(i, 1);
+    }
+
+    // Check if vessel levels match to open the Chronon Gate
+    if (levelData.gate) {
+      const pcts = levelData.vessels.map(v => v.fill / v.target);
+      const minPct = Math.min(...pcts);
+      const maxPct = Math.max(...pcts);
+      const matched = minPct >= 0.25 && (maxPct - minPct) <= 0.12;
+      if (matched && !levelData.gate.open) {
+        levelData.gate.open = true;
+        sfx.win();
+        spawnParticles(levelData.gate.x, levelData.gate.y, "#ffd86b", 14);
+      } else if (!matched) {
+        levelData.gate.open = false;
+      }
     }
 
     // Check win condition
@@ -829,12 +846,12 @@
       ctx.restore();
     }
 
-    // Draw spouts
+    // Draw Water-Drip Siphons (spouts with flow valve indicator)
     for (const s of levelData.spouts) {
       ctx.save();
       ctx.fillStyle = "#2b3a52";
-      ctx.strokeStyle = "#d4a853";
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = s.flowMode === 2 ? "#ffd86b" : s.flowMode === 1 ? "#4ef2ff" : "#64748b";
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.moveTo(s.x - 18, s.y - 16);
       ctx.lineTo(s.x + 18, s.y - 16);
@@ -843,6 +860,33 @@
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+
+      // Valve indicator dot
+      ctx.fillStyle = s.flowMode === 2 ? "#ffd86b" : s.flowMode === 1 ? "#4ef2ff" : "#475569";
+      ctx.beginPath();
+      ctx.arc(s.x, s.y - 4, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Draw Chronon Gate (opens when vessel levels match)
+    if (levelData.gate) {
+      const g = levelData.gate;
+      ctx.save();
+      ctx.strokeStyle = g.open ? "#ffd86b" : "#4b5b73";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(g.x - 22, g.y - 48, 44, 96);
+      if (!g.open) {
+        ctx.fillStyle = "rgba(75, 91, 115, 0.45)";
+        ctx.fillRect(g.x - 18, g.y - 44, 36, 88);
+      } else {
+        ctx.fillStyle = "rgba(255, 216, 107, 0.18)";
+        ctx.fillRect(g.x - 18, g.y - 44, 36, 88);
+      }
+      ctx.fillStyle = g.open ? "#ffd86b" : "#8fa3bf";
+      ctx.font = "bold 10px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(g.open ? "OPEN" : "MATCH", g.x, g.y - 54);
       ctx.restore();
     }
 
@@ -883,11 +927,23 @@
         ctx.fill();
       }
 
-      // Percentage text
+      // Percentage text & side water-level gauge
       ctx.fillStyle = "#e8eef7";
       ctx.font = "bold 13px Segoe UI, sans-serif";
       ctx.textAlign = "center";
       ctx.fillText(`${Math.round(pct * 100)}%`, v.x, v.y + 5);
+
+      // Side water-level indicator ticks
+      const gx = x + v.w + 5;
+      ctx.strokeStyle = "rgba(212, 168, 83, 0.55)";
+      ctx.lineWidth = 1.5;
+      for (let k = 0; k <= 4; k++) {
+        const ty = y + (v.h * k) / 4;
+        ctx.beginPath();
+        ctx.moveTo(gx, ty);
+        ctx.lineTo(gx + (k % 2 === 0 ? 6 : 3), ty);
+        ctx.stroke();
+      }
       ctx.restore();
     }
 
@@ -1170,6 +1226,27 @@
   canvas.addEventListener("mousedown", e => {
     sfx.init();
     const pos = getCanvasPos(e);
+
+    // Click beacon prism (emitter) to rotate it
+    for (const em of levelData.emitters) {
+      if (Math.hypot(pos.x - em.x, pos.y - em.y) < 24) {
+        em.angle += 0.2;
+        spawnParticles(em.x, em.y, em.color, 5);
+        sfx.playTone(720, 0.08, "triangle", 0.05);
+        return;
+      }
+    }
+
+    // Click water-drip siphon (spout) to cycle flow mode
+    for (const sp of levelData.spouts) {
+      if (Math.hypot(pos.x - sp.x, pos.y - sp.y) < 24) {
+        sp.flowMode = (sp.flowMode + 1) % 3;
+        spawnParticles(sp.x, sp.y, "#4ef2ff", 5);
+        sfx.playTone(540 + sp.flowMode * 120, 0.08, "sine", 0.05);
+        return;
+      }
+    }
+
     for (const o of levelData.optics) {
       const ep = opticEndpoints(o);
       if (distPointToSeg(pos.x, pos.y, ep.x1, ep.y1, ep.x2, ep.y2) < 18) {
@@ -1205,6 +1282,27 @@
   function playerInteract() {
     if (gameState !== "playing") return;
     sfx.init();
+
+    // Check nearby beacon prism (emitter)
+    for (const em of levelData.emitters) {
+      if (Math.hypot(em.x - player.x, em.y - player.y) < 95) {
+        em.angle += 0.22;
+        spawnParticles(em.x, em.y, em.color, 6);
+        sfx.playTone(720, 0.09, "triangle", 0.06);
+        return;
+      }
+    }
+
+    // Check nearby water-drip siphon (spout)
+    for (const sp of levelData.spouts) {
+      if (Math.hypot(sp.x - player.x, sp.y - player.y) < 95) {
+        sp.flowMode = (sp.flowMode + 1) % 3;
+        spawnParticles(sp.x, sp.y, "#4ef2ff", 5);
+        sfx.playTone(540 + sp.flowMode * 120, 0.09, "sine", 0.05);
+        return;
+      }
+    }
+
     // Find nearest optic within 95px and select + rotate it
     let nearest = null;
     let bestDist = 95;
