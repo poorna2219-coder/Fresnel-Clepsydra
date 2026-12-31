@@ -175,25 +175,34 @@
       checkpoint: { x: 560, y: 595, reached: false }
     },
     {
-      name: "IV. Cascading Clepsydra",
-      timeLimit: 80,
+      name: "IV. The Target Lighthouse",
+      timeLimit: 95,
+      hint: "Interconnected chambers! Vessel 1 feeds Vessel 2 above 60%—align the Prism, Fresnel & Mirror in sequence.",
+      targetLighthouse: { x: 970, y: 185 },
+      timedGate: 8,
       emitters: [{ x: 100, y: 470, angle: -0.45, color: "#4ef2ff" }],
       spouts: [
-        { x: 520, y: 55, rate: 0.55 },
-        { x: 860, y: 55, rate: 0.55 }
+        { x: 420, y: 55, rate: 0.5 },
+        { x: 650, y: 55, rate: 0.65 },
+        { x: 880, y: 55, rate: 0.55 }
       ],
       vessels: [
-        { x: 520, y: 560, w: 90, h: 72, target: 110, drain: 2.0 },
-        { x: 860, y: 560, w: 90, h: 72, target: 110, drain: 2.0 }
+        { x: 420, y: 560, w: 86, h: 70, target: 100, drain: 1.8, linkedTo: 1 },
+        { x: 650, y: 560, w: 86, h: 70, target: 120, drain: 2.0 },
+        { x: 880, y: 560, w: 86, h: 70, target: 100, drain: 1.9 }
       ],
       optics: [
-        { type: "fresnel", x: 290, y: 360, angle: -0.4, len: 120, movable: true },
-        { type: "splitter", x: 520, y: 230, angle: 0.15, len: 110, movable: true },
-        { type: "mirror", x: 740, y: 230, angle: 0.7, len: 110, movable: true }
+        { type: "fresnel", x: 260, y: 360, angle: -0.4, len: 120, movable: true },
+        { type: "prism", x: 470, y: 220, angle: 0.1, len: 60, movable: true },
+        { type: "splitter", x: 650, y: 220, angle: 0.65, len: 110, movable: true },
+        { type: "mirror", x: 820, y: 220, angle: 0.7, len: 110, movable: true }
       ],
       walls: [
-        { x1: 380, y1: 420, x2: 380, y2: 640 },
-        { x1: 680, y1: 340, x2: 680, y2: 510 }
+        { x1: 350, y1: 420, x2: 350, y2: 640 },
+        { x1: 760, y1: 340, x2: 760, y2: 510 }
+      ],
+      movingPlatforms: [
+        { x: 540, y: 470, w: 105, h: 14, baseX: 540, baseY: 470, axis: "x", range: 55, speed: 1.3 }
       ]
     },
     {
@@ -293,6 +302,7 @@
       fogFast: !!src.fogFast,
       hiddenTargets: !!src.hiddenTargets,
       checkpoint: src.checkpoint ? { ...src.checkpoint } : null,
+      targetLighthouse: src.targetLighthouse ? { ...src.targetLighthouse } : null,
       gate: src.vessels.length > 1 ? { x: W - 90, y: 540, open: false, timer: 0 } : null
     };
     timeLeft = src.timeLimit;
@@ -779,11 +789,19 @@
       }
     }
 
-    // Drain vessels slowly (slower if illuminated)
+    // Drain vessels slowly (slower if illuminated) + interconnected overflow
     for (const v of levelData.vessels) {
       if (v.fill > 0 && v.fill < v.target) {
         const drainRate = v.illuminated ? v.drain * 0.35 : v.drain;
         v.fill = Math.max(0, v.fill - drainRate * dt);
+      }
+      if (typeof v.linkedTo === "number" && v.fill > v.target * 0.6) {
+        const targetVessel = levelData.vessels[v.linkedTo];
+        if (targetVessel && targetVessel.fill < targetVessel.target) {
+          const transfer = 4.5 * dt;
+          v.fill = Math.max(0, v.fill - transfer);
+          targetVessel.fill = Math.min(targetVessel.target, targetVessel.fill + transfer);
+        }
       }
     }
 
@@ -1127,6 +1145,31 @@
       ctx.strokeStyle = "#ffd86b";
       ctx.lineWidth = 2;
       ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw Target Lighthouse if present
+    if (levelData.targetLighthouse) {
+      const tl = levelData.targetLighthouse;
+      ctx.save();
+      ctx.fillStyle = "#1c283b";
+      ctx.strokeStyle = "#d4a853";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(tl.x - 18, tl.y + 95);
+      ctx.lineTo(tl.x - 12, tl.y + 16);
+      ctx.lineTo(tl.x + 12, tl.y + 16);
+      ctx.lineTo(tl.x + 18, tl.y + 95);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffd86b";
+      ctx.shadowColor = "#ffd86b";
+      ctx.shadowBlur = 22;
+      ctx.beginPath();
+      ctx.arc(tl.x, tl.y, 11, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     }
 
