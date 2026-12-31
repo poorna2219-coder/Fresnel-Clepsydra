@@ -92,12 +92,20 @@
   const LEVELS = [
     {
       name: "I. First Light",
-      timeLimit: 60,
-      emitters: [{ x: 110, y: 210, angle: 0.18, color: "#4ef2ff" }],
-      spouts: [{ x: 640, y: 55, rate: 0.55 }],
-      vessels: [{ x: 640, y: 560, w: 96, h: 74, target: 100, drain: 1.5 }],
+      timeLimit: 75,
+      hint: "1. Drag/rotate the Splitter & Mirror to light both water streams  •  2. Match both vessel levels to open the Gate!",
+      emitters: [{ x: 110, y: 210, angle: 0.05, color: "#4ef2ff" }],
+      spouts: [
+        { x: 470, y: 55, rate: 0.6 },
+        { x: 760, y: 55, rate: 0.6 }
+      ],
+      vessels: [
+        { x: 470, y: 560, w: 92, h: 72, target: 100, drain: 1.2 },
+        { x: 760, y: 560, w: 92, h: 72, target: 100, drain: 1.2 }
+      ],
       optics: [
-        { type: "mirror", x: 360, y: 270, angle: -0.55, len: 110, movable: true }
+        { type: "splitter", x: 330, y: 220, angle: 0.7, len: 110, movable: true },
+        { type: "mirror", x: 615, y: 220, angle: 0.65, len: 110, movable: true }
       ],
       walls: []
     },
@@ -231,6 +239,7 @@
     levelData = {
       name: src.name,
       timeLimit: src.timeLimit,
+      hint: src.hint || "",
       emitters: src.emitters.map(e => ({ ...e })),
       spouts: src.spouts.map(s => ({ ...s, timer: Math.random() * 0.4, flowMode: 1 })), // 0=paused, 1=normal, 2=fast
       vessels: src.vessels.map(v => ({ ...v, fill: 0, illuminated: false })),
@@ -1029,6 +1038,24 @@
 
     // Draw playable character (Lighthouse Keeper)
     drawPlayer();
+
+    // Simple on-screen instruction banner for Level 1 (or any level with a hint)
+    if (levelData.hint) {
+      ctx.save();
+      ctx.fillStyle = "rgba(7, 12, 22, 0.72)";
+      ctx.strokeStyle = "rgba(212, 168, 83, 0.45)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(W / 2 - 360, 12, 720, 30, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#e8eef7";
+      ctx.font = "12px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(levelData.hint, W / 2, 31);
+      ctx.restore();
+    }
   }
 
   function drawPlayer() {
