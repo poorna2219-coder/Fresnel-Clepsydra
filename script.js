@@ -194,6 +194,8 @@
 
   // Game State
   let currentLevelIdx = 0;
+  let unlockedLevel = 0;
+  let levelStars = LEVELS.map(() => 0);
   let score = 0;
   let timeLeft = 60;
   let gameState = "menu"; // menu | playing | won | lost
@@ -670,15 +672,37 @@
     // Check win condition
     if (levelData.vessels.every(v => v.fill >= v.target)) {
       gameState = "won";
-      score += Math.ceil(timeLeft) * 15;
+      const timeBonus = Math.ceil(timeLeft) * 15;
+      score += timeBonus;
+
+      // Calculate 1-3 stars based on remaining time
+      const timeRatio = timeLeft / levelData.timeLimit;
+      const stars = timeRatio >= 0.45 ? 3 : timeRatio >= 0.2 ? 2 : 1;
+      levelStars[currentLevelIdx] = Math.max(levelStars[currentLevelIdx], stars);
+
+      // Unlock next level
+      if (currentLevelIdx + 1 < LEVELS.length) {
+        unlockedLevel = Math.max(unlockedLevel, currentLevelIdx + 1);
+      }
+
+      // Victory particle burst
+      for (const v of levelData.vessels) {
+        spawnParticles(v.x, v.y - v.h / 2, "#ffd86b", 14);
+      }
+      if (levelData.gate) {
+        spawnParticles(levelData.gate.x, levelData.gate.y, "#4ef2ff", 16);
+      }
+
       sfx.win();
       updateHUD();
+      const starStr = "★".repeat(stars) + "☆".repeat(3 - stars);
       const isLast = currentLevelIdx === LEVELS.length - 1;
       showOverlay(
         isLast ? "Master Clepsydra Synchronized!" : "Level Complete!",
-        isLast
-          ? `All optical water-clocks are in harmonic resonance! Final Score: <strong>${Math.floor(score)}</strong>`
-          : `Vessels charged with <strong>${Math.ceil(timeLeft)}s</strong> remaining.`,
+        `<div class="victory-stars">${starStr}</div>
+         ${isLast
+           ? `All optical water-clocks are in harmonic resonance!<br/>Final Score: <strong>${Math.floor(score)}</strong>`
+           : `Time Bonus: <strong>+${timeBonus}</strong> • Total Score: <strong>${Math.floor(score)}</strong>`}`,
         isLast ? "Play Again" : "Next Level",
         () => {
           loadLevel(isLast ? 0 : currentLevelIdx + 1);
@@ -1459,15 +1483,17 @@
 
   menuLevels.onclick = () => {
     sfx.init();
-    const listHtml = `<div class="level-grid">${LEVELS.map(
-      (lvl, idx) =>
-        `<button class="level-item-btn" data-lvl="${idx}">
-          <span>${lvl.name}</span>
-          <span>${lvl.vessels.length} Vessel${lvl.vessels.length > 1 ? "s" : ""} • ${lvl.timeLimit}s</span>
-        </button>`
-    ).join("")}</div>`;
+    const listHtml = `<div class="level-grid">${LEVELS.map((lvl, idx) => {
+      const locked = idx > unlockedLevel;
+      const st = levelStars[idx];
+      const starsHtml = st > 0 ? "★".repeat(st) + "☆".repeat(3 - st) : "";
+      return `<button class="level-item-btn ${locked ? "locked" : ""}" data-lvl="${idx}" ${locked ? "disabled" : ""}>
+        <span>${lvl.name}</span>
+        <span>${locked ? "🔒 Locked" : `${starsHtml || `${lvl.vessels.length} Vessels`} • ${lvl.timeLimit}s`}</span>
+      </button>`;
+    }).join("")}</div>`;
     openMenuModal("Select Level", listHtml);
-    menuModalBody.querySelectorAll(".level-item-btn").forEach(btn => {
+    menuModalBody.querySelectorAll(".level-item-btn:not(.locked)").forEach(btn => {
       btn.onclick = () => {
         const idx = Number(btn.dataset.lvl);
         menuModal.classList.add("hidden");

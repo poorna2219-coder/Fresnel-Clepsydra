@@ -535,4 +535,25 @@ kbd {
   color: var(--cyan);
 }
 
+.level-item-btn.locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.victory-stars {
+  font-size: 32px;
+  letter-spacing: 6px;
+  margin: 8px 0 12px;
+  color: #ffd86b;
+  text-shadow: 0 0 16px rgba(255, 216, 107, 0.6);
+  animation: starPop 0.45s ease-out;
+}
+
+@keyframes starPop {
+  0% { transform: scale(0.5); opacity: 0; }
+  70% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+
 
