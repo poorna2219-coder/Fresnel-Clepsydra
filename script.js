@@ -264,6 +264,7 @@
   let unlockedLevel = 0;
   let levelStars = LEVELS.map(() => 0);
   let score = 0;
+  let totalTimeSpent = 0;
   let timeLeft = 60;
   let gameState = "menu"; // menu | playing | won | lost
   let levelData = null;
@@ -740,6 +741,7 @@
     }
 
     timeLeft -= dt;
+    totalTimeSpent += dt;
     if (timeLeft <= 0) {
       timeLeft = 0;
       gameState = "lost";
@@ -898,16 +900,26 @@
       updateHUD();
       const starStr = "★".repeat(stars) + "☆".repeat(3 - stars);
       const isLast = currentLevelIdx === LEVELS.length - 1;
+      const totalStars = levelStars.reduce((a, b) => a + b, 0);
+      const mins = Math.floor(totalTimeSpent / 60);
+      const secs = Math.floor(totalTimeSpent % 60).toString().padStart(2, "0");
+
       showOverlay(
-        isLast ? "Master Clepsydra Synchronized!" : "Level Complete!",
+        isLast ? "Lighthouse Beacon Restored!" : "Level Complete!",
         `<div class="victory-stars">${starStr}</div>
          ${isLast
-           ? `All optical water-clocks are in harmonic resonance!<br/>Final Score: <strong>${Math.floor(score)}</strong>`
+           ? `Congratulations! You braved the storm and synchronized all Clepsydras.<br/><br/>
+              <strong>Total Score:</strong> ${Math.floor(score)}<br/>
+              <strong>Completion Time:</strong> ${mins}:${secs}<br/>
+              <strong>Collected Stars:</strong> ${totalStars} / ${LEVELS.length * 3} ★`
            : `Time Bonus: <strong>+${timeBonus}</strong> • Total Score: <strong>${Math.floor(score)}</strong>`}`,
         isLast ? "Play Again" : "Next Level",
         () => {
           loadLevel(isLast ? 0 : currentLevelIdx + 1);
-          if (isLast) score = 0;
+          if (isLast) {
+            score = 0;
+            totalTimeSpent = 0;
+          }
           gameState = "playing";
         }
       );
