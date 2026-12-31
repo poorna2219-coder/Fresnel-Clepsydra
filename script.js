@@ -43,6 +43,9 @@
       this.ctx = null;
       this.muted = false;
       this.volume = 1.0;
+      this.musicVolume = 0.45;
+      this.ambienceStarted = false;
+      this.musicGain = null;
     }
     init() {
       if (!this.ctx) {
@@ -51,6 +54,53 @@
       }
       if (this.ctx && this.ctx.state === "suspended") {
         this.ctx.resume();
+      }
+      if (this.ctx && !this.ambienceStarted) {
+        this.startAmbience();
+      }
+    }
+    startAmbience() {
+      this.ambienceStarted = true;
+      this.musicGain = this.ctx.createGain();
+      this.musicGain.gain.value = this.muted ? 0 : this.musicVolume * 0.18;
+      this.musicGain.connect(this.ctx.destination);
+
+      // Ocean waves (filtered noise)
+      const bufferSize = this.ctx.sampleRate * 2;
+      const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        output[i] = (lastOut + 0.02 * white) / 1.02;
+        lastOut = output[i];
+      }
+      const noise = this.ctx.createBufferSource();
+      noise.buffer = noiseBuffer;
+      noise.loop = true;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.value = 340;
+      noise.connect(filter);
+      filter.connect(this.musicGain);
+      noise.start();
+
+      // Gentle ambient music pad
+      [130.81, 196.0, 261.63].forEach(freq => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        g.gain.value = 0.08;
+        osc.connect(g);
+        g.connect(this.musicGain);
+        osc.start();
+      });
+    }
+    updateMusicVolume() {
+      if (this.musicGain && this.ctx) {
+        this.musicGain.gain.setTargetAtTime(this.muted ? 0 : this.musicVolume * 0.18, this.ctx.currentTime, 0.05);
       }
     }
     playTone(freq, duration = 0.12, type = "sine", vol = 0.08) {
@@ -1856,6 +1906,7 @@
   function syncSoundButtons() {
     btnSound.textContent = sfx.muted ? "🔇" : "🔊";
     menuSound.textContent = sfx.muted ? "🔇 Sound: Off" : "🔊 Sound: On";
+    sfx.updateMusicVolume();
   }
 
   btnSound.onclick = () => {
@@ -1945,8 +1996,12 @@
     openMenuModal(
       "Settings",
       `<div class="setting-row">
-        <span>Master Volume</span>
+        <span>SFX Volume</span>
         <input id="set-vol" type="range" min="0" max="1" step="0.05" value="${sfx.volume}" />
+      </div>
+      <div class="setting-row">
+        <span>Music &amp; Ocean Ambience</span>
+        <input id="set-music-vol" type="range" min="0" max="1" step="0.05" value="${sfx.musicVolume}" />
       </div>
       <div class="setting-row">
         <span>Lighthouse Glow</span>
@@ -1955,6 +2010,10 @@
     );
     document.getElementById("set-vol").oninput = e => {
       sfx.volume = parseFloat(e.target.value);
+    };
+    document.getElementById("set-music-vol").oninput = e => {
+      sfx.musicVolume = parseFloat(e.target.value);
+      sfx.updateMusicVolume();
     };
     const glowBtn = document.getElementById("set-glow");
     glowBtn.onclick = () => {
