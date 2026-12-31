@@ -147,26 +147,32 @@
     },
     {
       name: "III. Sea Fog & Prisms",
-      timeLimit: 85,
-      hint: "Sea fog hides vessel levels—illuminate vessels with light beams and time the 8s Gate!",
+      timeLimit: 90,
+      hint: "Fast sea fog! Reach the Checkpoint, balance 3 vessels with the Prism & Fresnel, and beat the 6s Gate.",
       fog: true,
+      fogFast: true,
       hiddenTargets: true,
-      timedGate: 8,
+      timedGate: 6,
       emitters: [{ x: 110, y: 170, angle: 0.05, color: "#4ef2ff" }],
       spouts: [
-        { x: 470, y: 55, rate: 0.6 },
-        { x: 850, y: 55, rate: 0.6 }
+        { x: 420, y: 55, rate: 0.55 },
+        { x: 660, y: 55, rate: 0.55 },
+        { x: 900, y: 55, rate: 0.55 }
       ],
       vessels: [
-        { x: 470, y: 560, w: 90, h: 72, target: 100, drain: 1.8 },
-        { x: 850, y: 560, w: 90, h: 72, target: 100, drain: 1.8 }
+        { x: 420, y: 560, w: 84, h: 70, target: 90, drain: 1.9 },
+        { x: 660, y: 560, w: 84, h: 70, target: 110, drain: 2.0 },
+        { x: 900, y: 560, w: 84, h: 70, target: 90, drain: 1.9 }
       ],
       optics: [
-        { type: "prism", x: 330, y: 190, angle: 0.12, len: 60, movable: true },
-        { type: "fresnel", x: 540, y: 200, angle: 0.05, len: 115, movable: true },
-        { type: "mirror", x: 690, y: 200, angle: 0.68, len: 110, movable: true }
+        { type: "prism", x: 310, y: 190, angle: 0.12, len: 60, movable: true },
+        { type: "fresnel", x: 530, y: 200, angle: 0.05, len: 115, movable: true },
+        { type: "mirror", x: 780, y: 210, angle: 0.68, len: 110, movable: true }
       ],
-      walls: []
+      walls: [
+        { x1: 540, y1: 420, x2: 540, y2: 640 }
+      ],
+      checkpoint: { x: 560, y: 595, reached: false }
     },
     {
       name: "IV. Cascading Clepsydra",
@@ -252,8 +258,13 @@
   };
 
   function resetPlayer() {
-    player.x = 170;
-    player.y = 580;
+    if (levelData && levelData.checkpoint && levelData.checkpoint.reached) {
+      player.x = levelData.checkpoint.x;
+      player.y = levelData.checkpoint.y - 25;
+    } else {
+      player.x = 170;
+      player.y = 580;
+    }
     player.vx = 0;
     player.vy = 0;
     player.facing = 1;
@@ -279,7 +290,9 @@
       dangerZones: (src.dangerZones || []).map(z => ({ ...z })),
       timedGate: src.timedGate || 0,
       fog: !!src.fog,
+      fogFast: !!src.fogFast,
       hiddenTargets: !!src.hiddenTargets,
+      checkpoint: src.checkpoint ? { ...src.checkpoint } : null,
       gate: src.vessels.length > 1 ? { x: W - 90, y: 540, open: false, timer: 0 } : null
     };
     timeLeft = src.timeLimit;
@@ -672,6 +685,15 @@
 
     if (Math.abs(player.vx) > 15 && player.grounded) {
       player.walkPhase += dt * 12;
+    }
+
+    // Checkpoint activation
+    if (levelData.checkpoint && !levelData.checkpoint.reached) {
+      if (Math.hypot(player.x - levelData.checkpoint.x, player.y - levelData.checkpoint.y) < 40) {
+        levelData.checkpoint.reached = true;
+        sfx.energize(true);
+        spawnParticles(levelData.checkpoint.x, levelData.checkpoint.y - 20, "#4ef2ff", 12);
+      }
     }
 
     timeLeft -= dt;
@@ -1268,12 +1290,34 @@
     // Draw playable character (Lighthouse Keeper)
     drawPlayer();
 
-    // Drifting Sea Fog (dynamic visibility)
+    // Draw Checkpoint flag if present
+    if (levelData.checkpoint) {
+      const cp = levelData.checkpoint;
+      ctx.save();
+      ctx.strokeStyle = cp.reached ? "#4ef2ff" : "#7a5f2c";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cp.x, cp.y + 38);
+      ctx.lineTo(cp.x, cp.y - 18);
+      ctx.stroke();
+
+      ctx.fillStyle = cp.reached ? "#4ef2ff" : "#d4a853";
+      ctx.beginPath();
+      ctx.moveTo(cp.x, cp.y - 18);
+      ctx.lineTo(cp.x + 18, cp.y - 10);
+      ctx.lineTo(cp.x, cp.y - 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Drifting Sea Fog (dynamic visibility, faster when fogFast is true)
     if (levelData.fog) {
-      const fogAlpha = 0.22 + 0.26 * Math.sin(t * 0.7);
+      const speedMult = levelData.fogFast ? 1.85 : 1.0;
+      const fogAlpha = 0.24 + 0.28 * Math.sin(t * 0.7 * speedMult);
       ctx.save();
       for (let i = 0; i < 4; i++) {
-        const fx = ((t * (22 + i * 9) + i * 310) % (W + 320)) - 160;
+        const fx = ((t * (22 + i * 9) * speedMult + i * 310) % (W + 320)) - 160;
         const fy = 180 + i * 110;
         const grad = ctx.createRadialGradient(fx, fy, 30, fx, fy, 260);
         grad.addColorStop(0, `rgba(170, 210, 235, ${fogAlpha.toFixed(3)})`);
@@ -1282,6 +1326,17 @@
         ctx.fillRect(0, 0, W, H);
       }
       ctx.restore();
+    }
+
+    // Warning indicator when gate timer < 3s or level timer < 12s
+    if ((levelData.gate && levelData.gate.open && levelData.timedGate > 0 && levelData.gate.timer < 3) || timeLeft < 12) {
+      if (Math.sin(t * 10) > 0) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(255, 90, 90, 0.55)";
+        ctx.lineWidth = 6;
+        ctx.strokeRect(3, 3, W - 6, H - 6);
+        ctx.restore();
+      }
     }
 
     // Simple on-screen instruction banner for Level 1 (or any level with a hint)
