@@ -135,7 +135,15 @@
       movingPlatforms: [
         { x: 310, y: 470, w: 110, h: 14, baseX: 310, baseY: 470, axis: "x", range: 70, speed: 1.4 },
         { x: 760, y: 440, w: 100, h: 14, baseX: 760, baseY: 440, axis: "y", range: 45, speed: 1.6 }
-      ]
+      ],
+      hazards: [
+        { x: 540, y: 310, r: 14, baseX: 540, baseY: 310, axis: "y", range: 65, speed: 2.1 }
+      ],
+      dangerZones: [
+        { x: 495, y: 622, w: 95, h: 18 },
+        { x: 715, y: 622, w: 95, h: 18 }
+      ],
+      timedGate: 12
     },
     {
       name: "III. Twin Vessels",
@@ -262,7 +270,10 @@
       optics: src.optics.map(o => ({ ...o })),
       walls: src.walls.map(w => ({ ...w })),
       movingPlatforms: (src.movingPlatforms || []).map(p => ({ ...p })),
-      gate: src.vessels.length > 1 ? { x: W - 90, y: 540, open: false } : null
+      hazards: (src.hazards || []).map(h => ({ ...h })),
+      dangerZones: (src.dangerZones || []).map(z => ({ ...z })),
+      timedGate: src.timedGate || 0,
+      gate: src.vessels.length > 1 ? { x: W - 90, y: 540, open: false, timer: 0 } : null
     };
     timeLeft = src.timeLimit;
     droplets = [];
@@ -556,6 +567,33 @@
       }
     }
 
+    // Update moving hazards & check player collision
+    for (const h of levelData.hazards) {
+      if (h.axis === "x") h.x = h.baseX + Math.sin(nowSec * h.speed) * h.range;
+      else h.y = h.baseY + Math.sin(nowSec * h.speed) * h.range;
+
+      if (Math.hypot(player.x - h.x, player.y - h.y) < h.r + 14) {
+        timeLeft = Math.max(1, timeLeft - 3);
+        resetPlayer();
+        sfx.fail();
+        spawnParticles(h.x, h.y, "#ff6b6b", 10);
+      }
+    }
+
+    // Check dangerous water zones
+    for (const z of levelData.dangerZones) {
+      if (
+        player.x + player.w / 2 > z.x &&
+        player.x - player.w / 2 < z.x + z.w &&
+        player.y + player.h / 2 >= z.y
+      ) {
+        timeLeft = Math.max(1, timeLeft - 3);
+        resetPlayer();
+        sfx.fail();
+        spawnParticles(z.x + z.w / 2, z.y, "#ff6b6b", 10);
+      }
+    }
+
     // Coastal vessel platforms & moving platforms (one-way from above)
     if (player.vy >= 0) {
       for (const v of levelData.vessels) {
@@ -702,8 +740,15 @@
       const matched = minPct >= 0.25 && (maxPct - minPct) <= 0.12;
       if (matched && !levelData.gate.open) {
         levelData.gate.open = true;
+        levelData.gate.timer = levelData.timedGate || 0;
         sfx.win();
         spawnParticles(levelData.gate.x, levelData.gate.y, "#ffd86b", 14);
+      } else if (levelData.gate.open && levelData.timedGate > 0) {
+        levelData.gate.timer -= dt;
+        if (levelData.gate.timer <= 0) {
+          levelData.gate.open = false;
+          sfx.fail();
+        }
       } else if (!matched) {
         levelData.gate.open = false;
       }
@@ -972,7 +1017,37 @@
       ctx.fillStyle = g.open ? "#ffd86b" : "#8fa3bf";
       ctx.font = "bold 10px Segoe UI, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(g.open ? "OPEN" : "MATCH", g.x, g.y - 54);
+      const label = g.open && levelData.timedGate > 0 ? `OPEN ${Math.ceil(g.timer)}s` : g.open ? "OPEN" : "MATCH";
+      ctx.fillText(label, g.x, g.y - 54);
+      ctx.restore();
+    }
+
+    // Draw dangerous water zones
+    for (const z of levelData.dangerZones) {
+      ctx.save();
+      ctx.fillStyle = "rgba(255, 82, 82, 0.35)";
+      ctx.strokeStyle = "#ff6b6b";
+      ctx.lineWidth = 2;
+      ctx.fillRect(z.x, z.y, z.w, z.h);
+      ctx.beginPath();
+      ctx.moveTo(z.x, z.y);
+      ctx.lineTo(z.x + z.w, z.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw moving obstacles (hazards)
+    for (const h of levelData.hazards) {
+      ctx.save();
+      ctx.fillStyle = "#ff6b6b";
+      ctx.shadowColor = "#ff6b6b";
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffd86b";
+      ctx.lineWidth = 2;
+      ctx.stroke();
       ctx.restore();
     }
 
