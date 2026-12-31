@@ -179,21 +179,21 @@
       timeLimit: 95,
       hint: "Interconnected chambers! Vessel 1 feeds Vessel 2 above 60%—align the Prism, Fresnel & Mirror in sequence.",
       targetLighthouse: { x: 970, y: 185 },
-      timedGate: 8,
+      timedGate: 5,
       emitters: [{ x: 100, y: 470, angle: -0.45, color: "#4ef2ff" }],
       spouts: [
-        { x: 420, y: 55, rate: 0.5 },
-        { x: 650, y: 55, rate: 0.65 },
-        { x: 880, y: 55, rate: 0.55 }
+        { x: 420, y: 55, rate: 0.38 },
+        { x: 650, y: 55, rate: 0.45 },
+        { x: 880, y: 55, rate: 0.4 }
       ],
       vessels: [
-        { x: 420, y: 560, w: 86, h: 70, target: 100, drain: 1.8, linkedTo: 1 },
-        { x: 650, y: 560, w: 86, h: 70, target: 120, drain: 2.0 },
-        { x: 880, y: 560, w: 86, h: 70, target: 100, drain: 1.9 }
+        { x: 420, y: 560, w: 86, h: 70, target: 110, drain: 2.5, linkedTo: 1 },
+        { x: 650, y: 560, w: 86, h: 70, target: 130, drain: 2.8 },
+        { x: 880, y: 560, w: 86, h: 70, target: 110, drain: 2.6 }
       ],
       optics: [
         { type: "fresnel", x: 260, y: 360, angle: -0.4, len: 120, movable: true },
-        { type: "prism", x: 470, y: 220, angle: 0.1, len: 60, movable: true },
+        { type: "prism", x: 470, y: 220, angle: 0.1, len: 60, movable: true, autoRotate: 0.22 },
         { type: "splitter", x: 650, y: 220, angle: 0.65, len: 110, movable: true },
         { type: "mirror", x: 820, y: 220, angle: 0.7, len: 110, movable: true }
       ],
@@ -202,7 +202,8 @@
         { x1: 760, y1: 340, x2: 760, y2: 510 }
       ],
       movingPlatforms: [
-        { x: 540, y: 470, w: 105, h: 14, baseX: 540, baseY: 470, axis: "x", range: 55, speed: 1.3 }
+        { x: 540, y: 470, w: 105, h: 14, baseX: 540, baseY: 470, axis: "x", range: 65, speed: 1.6 },
+        { x: 760, y: 390, w: 95, h: 14, baseX: 760, baseY: 390, axis: "y", range: 50, speed: 1.8 }
       ]
     },
     {
@@ -567,10 +568,15 @@
   function update(dt) {
     if (gameState !== "playing") return;
 
-    // Keyboard rotation for selected optic (Q / E)
+    // Keyboard rotation for selected optic (Q / E) + auto-rotating prisms
     if (selectedOptic) {
       if (keys["KeyQ"]) selectedOptic.angle -= 1.8 * dt;
       if (keys["KeyE"]) selectedOptic.angle += 1.8 * dt;
+    }
+    for (const o of levelData.optics) {
+      if (o.autoRotate && o !== draggingOptic) {
+        o.angle += o.autoRotate * dt;
+      }
     }
 
     // Player movement, jump, gravity & collisions
