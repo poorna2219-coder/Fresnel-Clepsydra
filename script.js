@@ -162,7 +162,7 @@
         { x: 850, y: 560, w: 90, h: 72, target: 100, drain: 1.8 }
       ],
       optics: [
-        { type: "splitter", x: 330, y: 190, angle: 0.72, len: 110, movable: true },
+        { type: "prism", x: 330, y: 190, angle: 0.12, len: 60, movable: true },
         { type: "fresnel", x: 540, y: 200, angle: 0.05, len: 115, movable: true },
         { type: "mirror", x: 690, y: 200, angle: 0.68, len: 110, movable: true }
       ],
@@ -451,7 +451,42 @@
             power: Math.min(2, ray.power + 1),
             depth: ray.depth + 1
           });
-        } else if (o.type === "splitter") {
+        } else if (o.type === "prism") {
+          // Beacon Prism: redirects beam along prism axis + refracts secondary caustic ray
+          const primaryAngle = o.angle + 0.55;
+          const secondaryAngle = o.angle - 0.55;
+          for (const [ang, col] of [[primaryAngle, "#4ef2ff"], [secondaryAngle, "#ffd86b"]]) {
+            const ndx = Math.cos(ang);
+            const ndy = Math.sin(ang);
+            queue.push({
+              x: closest.x + ndx * 2,
+              y: closest.y + ndy * 2,
+              dx: ndx,
+              dy: ndy,
+              color: col,
+              power: Math.min(2, ray.power + 1),
+              depth: ray.depth + 1
+            });
+          }
+        } else if (o.type === "prism") {
+        // Faceted crystal Beacon Prism
+        ctx.save();
+        ctx.translate(o.x, o.y);
+        ctx.rotate(o.angle);
+        ctx.fillStyle = "rgba(120, 235, 255, 0.25)";
+        ctx.strokeStyle = "#4ef2ff";
+        ctx.shadowColor = "#4ef2ff";
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -22);
+        ctx.lineTo(20, 16);
+        ctx.lineTo(-20, 16);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      } else if (o.type === "splitter") {
           // Reflect + Transmit
           const dot = ray.dx * nx + ray.dy * ny;
           const rdx = ray.dx - 2 * dot * nx;
@@ -1184,6 +1219,24 @@
         ctx.lineTo(ep.x2, ep.y2);
         ctx.stroke();
         ctx.setLineDash([]);
+      } else if (o.type === "prism") {
+        // Faceted crystal Beacon Prism
+        ctx.save();
+        ctx.translate(o.x, o.y);
+        ctx.rotate(o.angle);
+        ctx.fillStyle = "rgba(120, 235, 255, 0.25)";
+        ctx.strokeStyle = "#4ef2ff";
+        ctx.shadowColor = "#4ef2ff";
+        ctx.shadowBlur = 16;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -22);
+        ctx.lineTo(20, 16);
+        ctx.lineTo(-20, 16);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
       } else if (o.type === "splitter") {
         ctx.strokeStyle = "#7be8ff";
         ctx.lineWidth = 5;
