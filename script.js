@@ -111,16 +111,30 @@
     },
     {
       name: "II. The Fresnel Focus",
-      timeLimit: 65,
-      emitters: [{ x: 100, y: 310, angle: -0.1, color: "#4ef2ff" }],
-      spouts: [{ x: 760, y: 55, rate: 0.5 }],
-      vessels: [{ x: 760, y: 560, w: 96, h: 74, target: 120, drain: 2.2 }],
+      timeLimit: 85,
+      hint: "Balance all 3 chambers (different capacities!) using Siphons & the Fresnel Lens to unlock the Gate.",
+      emitters: [{ x: 100, y: 290, angle: -0.08, color: "#4ef2ff" }],
+      spouts: [
+        { x: 430, y: 55, rate: 0.55 },
+        { x: 650, y: 55, rate: 0.5 },
+        { x: 870, y: 55, rate: 0.6 }
+      ],
+      vessels: [
+        { x: 430, y: 560, w: 86, h: 70, target: 80, drain: 1.6 },
+        { x: 650, y: 560, w: 86, h: 70, target: 130, drain: 2.0 },
+        { x: 870, y: 560, w: 86, h: 70, target: 100, drain: 1.8 }
+      ],
       optics: [
-        { type: "fresnel", x: 350, y: 290, angle: 0.05, len: 120, movable: true },
-        { type: "mirror", x: 560, y: 260, angle: 0.65, len: 105, movable: true }
+        { type: "fresnel", x: 280, y: 270, angle: 0.04, len: 120, movable: true },
+        { type: "splitter", x: 520, y: 220, angle: 0.68, len: 110, movable: true },
+        { type: "mirror", x: 760, y: 220, angle: 0.65, len: 105, movable: true }
       ],
       walls: [
-        { x1: 450, y1: 380, x2: 450, y2: 640 }
+        { x1: 540, y1: 390, x2: 540, y2: 640 }
+      ],
+      movingPlatforms: [
+        { x: 310, y: 470, w: 110, h: 14, baseX: 310, baseY: 470, axis: "x", range: 70, speed: 1.4 },
+        { x: 760, y: 440, w: 100, h: 14, baseX: 760, baseY: 440, axis: "y", range: 45, speed: 1.6 }
       ]
     },
     {
@@ -247,6 +261,7 @@
       vessels: src.vessels.map(v => ({ ...v, fill: 0, illuminated: false })),
       optics: src.optics.map(o => ({ ...o })),
       walls: src.walls.map(w => ({ ...w })),
+      movingPlatforms: (src.movingPlatforms || []).map(p => ({ ...p })),
       gate: src.vessels.length > 1 ? { x: W - 90, y: 540, open: false } : null
     };
     timeLeft = src.timeLimit;
@@ -531,7 +546,17 @@
       player.grounded = true;
     }
 
-    // Coastal vessel platforms (one-way from above)
+    // Update moving platforms
+    const nowSec = performance.now() / 1000;
+    for (const p of levelData.movingPlatforms) {
+      if (p.axis === "x") {
+        p.x = p.baseX + Math.sin(nowSec * p.speed) * p.range;
+      } else {
+        p.y = p.baseY + Math.sin(nowSec * p.speed) * p.range;
+      }
+    }
+
+    // Coastal vessel platforms & moving platforms (one-way from above)
     if (player.vy >= 0) {
       for (const v of levelData.vessels) {
         const platLeft = v.x - v.w / 2 - 10;
@@ -541,6 +566,21 @@
           player.x + player.w / 2 > platLeft &&
           player.x - player.w / 2 < platRight &&
           prevBottom <= platTop + 6 &&
+          player.y + player.h / 2 >= platTop
+        ) {
+          player.y = platTop - player.h / 2;
+          player.vy = 0;
+          player.grounded = true;
+        }
+      }
+      for (const p of levelData.movingPlatforms) {
+        const platLeft = p.x - p.w / 2;
+        const platRight = p.x + p.w / 2;
+        const platTop = p.y - p.h / 2;
+        if (
+          player.x + player.w / 2 > platLeft &&
+          player.x - player.w / 2 < platRight &&
+          prevBottom <= platTop + 8 &&
           player.y + player.h / 2 >= platTop
         ) {
           player.y = platTop - player.h / 2;
@@ -822,6 +862,19 @@
 
       ctx.strokeStyle = "#1d2636";
       ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw moving platforms
+    for (const p of levelData.movingPlatforms) {
+      ctx.save();
+      ctx.fillStyle = "#1c2b40";
+      ctx.strokeStyle = "#d4a853";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(p.x - p.w / 2, p.y - p.h / 2, p.w, p.h, 5);
+      ctx.fill();
       ctx.stroke();
       ctx.restore();
     }
