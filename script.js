@@ -46,19 +46,59 @@
       this.musicVolume = 0.45;
       this.ambienceStarted = false;
       this.musicGain = null;
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
     init() {
       if (!this.ctx) {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (AudioCtx) this.ctx = new AudioCtx();
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
       if (this.ctx && this.ctx.state === "suspended") {
         this.ctx.resume();
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
       if (this.ctx && !this.ambienceStarted) {
         this.startAmbience();
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
     startAmbience() {
       this.ambienceStarted = true;
       this.musicGain = this.ctx.createGain();
@@ -74,7 +114,15 @@
         const white = Math.random() * 2 - 1;
         output[i] = (lastOut + 0.02 * white) / 1.02;
         lastOut = output[i];
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
       const noise = this.ctx.createBufferSource();
       noise.buffer = noiseBuffer;
       noise.loop = true;
@@ -96,13 +144,45 @@
         osc.connect(g);
         g.connect(this.musicGain);
         osc.start();
-      });
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  });
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
     updateMusicVolume() {
       if (this.musicGain && this.ctx) {
         this.musicGain.gain.setTargetAtTime(this.muted ? 0 : this.musicVolume * 0.18, this.ctx.currentTime, 0.05);
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
     playTone(freq, duration = 0.12, type = "sine", vol = 0.08) {
       if (this.muted || !this.ctx) return;
       const now = this.ctx.currentTime;
@@ -116,24 +196,88 @@
       gain.connect(this.ctx.destination);
       osc.start(now);
       osc.stop(now + duration);
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
     drip() {
       this.playTone(620 + Math.random() * 180, 0.08, "sine", 0.03);
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
     energize(supercharged) {
       this.playTone(supercharged ? 987.77 : 783.99, 0.14, "triangle", 0.06);
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
     vesselFill() {
       this.playTone(523.25, 0.18, "sine", 0.07);
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
     win() {
       const notes = [523.25, 659.25, 783.99, 1046.5];
       notes.forEach((n, i) => {
         setTimeout(() => this.playTone(n, 0.28, "triangle", 0.09), i * 95);
-      });
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  });
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
     fail() {
       this.playTone(220, 0.35, "sawtooth", 0.06);
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
   }
   const sfx = new SoundFX();
@@ -158,7 +302,15 @@
         { type: "mirror", x: 615, y: 220, angle: 0.65, len: 110, movable: true }
       ],
       walls: []
-    },
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  },
     {
       name: "II. The Fresnel Focus",
       timeLimit: 85,
@@ -194,7 +346,15 @@
         { x: 715, y: 622, w: 95, h: 18 }
       ],
       timedGate: 12
-    },
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  },
     {
       name: "III. Sea Fog & Prisms",
       timeLimit: 90,
@@ -223,7 +383,15 @@
         { x1: 540, y1: 420, x2: 540, y2: 640 }
       ],
       checkpoint: { x: 560, y: 595, reached: false }
-    },
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  },
     {
       name: "IV. The Target Lighthouse",
       timeLimit: 95,
@@ -255,7 +423,15 @@
         { x: 540, y: 470, w: 105, h: 14, baseX: 540, baseY: 470, axis: "x", range: 65, speed: 1.6 },
         { x: 760, y: 390, w: 95, h: 14, baseX: 760, baseY: 390, axis: "y", range: 50, speed: 1.8 }
       ]
-    },
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  },
     {
       name: "V. Chromatic Clockwork",
       timeLimit: 110,
@@ -306,7 +482,15 @@
         { x: 485, y: 622, w: 90, h: 18 }
       ],
       checkpoint: { x: 560, y: 595, reached: false }
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
   ];
 
   // Game State
@@ -315,6 +499,7 @@
   let levelStars = LEVELS.map(() => 0);
   let score = 0;
   let totalTimeSpent = 0;
+  let transitionAlpha = 0;
   let timeLeft = 60;
   let gameState = "menu"; // menu | playing | won | lost
   let levelData = null;
@@ -340,21 +525,53 @@
     grounded: false,
     coyoteTimer: 0,
     walkPhase: 0
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   };
 
   function resetPlayer() {
     if (levelData && levelData.checkpoint && levelData.checkpoint.reached) {
       player.x = levelData.checkpoint.x;
       player.y = levelData.checkpoint.y - 25;
-    } else {
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  } else {
       player.x = 170;
       player.y = 580;
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
     player.vx = 0;
     player.vy = 0;
     player.facing = 1;
     player.grounded = false;
     player.coyoteTimer = 0;
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   }
 
   // Deep clone level
@@ -383,15 +600,32 @@
       targetLighthouse: src.targetLighthouse ? { ...src.targetLighthouse } : null,
       relays: (src.relays || []).map(r => ({ ...r })),
       gate: src.vessels.length > 1 ? { x: W - 90, y: 540, open: false, timer: 0 } : null
-    };
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  };
     timeLeft = src.timeLimit;
     droplets = [];
     particles = [];
+    transitionAlpha = 1;
     selectedOptic = levelData.optics[0] || null;
     draggingOptic = null;
     resetPlayer();
     levelSubtitle.textContent = levelData.name;
     updateHUD();
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   }
 
   function updateHUD() {
@@ -400,6 +634,14 @@
     vesselsVal.textContent = `${fullCount} / ${levelData.vessels.length}`;
     timerVal.textContent = `${Math.ceil(Math.max(0, timeLeft))}s`;
     timerVal.style.color = timeLeft < 12 ? "#ff6b6b" : "#4ef2ff";
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   }
 
   function showOverlay(title, desc, btnText, nextStateAction) {
@@ -411,7 +653,23 @@
       sfx.init();
       overlay.classList.add("hidden");
       nextStateAction();
-    };
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  };
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   }
 
   // Ray-segment intersection
@@ -435,9 +693,33 @@
         x: rx + rdx * t1,
         y: ry + rdy * t1,
         u: t2 // 0..1 along segment
-      };
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  };
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
     return null;
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   }
 
   function opticEndpoints(o) {
@@ -451,7 +733,23 @@
       y2: o.y + sin * half,
       nx: -sin,
       ny: cos
-    };
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  };
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   }
 
   // Trace all light rays
@@ -467,7 +765,15 @@
       color: e.color,
       power: 1,
       depth: 0
-    }));
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }));
 
     while (queue.length > 0) {
       const ray = queue.shift();
@@ -480,8 +786,24 @@
         const hit = intersectRaySegment(ray.x, ray.y, ray.dx, ray.dy, w.x1, w.y1, w.x2, w.y2);
         if (hit && hit.t < closest.t) {
           closest = { ...hit, type: "wall" };
-        }
-      }
+          // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
       // Check optics
       for (const o of levelData.optics) {
@@ -489,8 +811,24 @@
         const hit = intersectRaySegment(ray.x, ray.y, ray.dx, ray.dy, ep.x1, ep.y1, ep.x2, ep.y2);
         if (hit && hit.t < closest.t) {
           closest = { ...hit, type: "optic", optic: o, ep };
-        }
-      }
+          // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
       // Check vessels (illuminate if hit)
       for (const v of levelData.vessels) {
@@ -501,8 +839,24 @@
         );
         if (hit && hit.t < closest.t) {
           v.illuminated = true;
-        }
-      }
+          // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
       raySegments.push({
         x1: ray.x,
@@ -511,7 +865,15 @@
         y2: closest.y,
         color: ray.power > 1 ? "#ffd86b" : ray.color,
         power: ray.power
-      });
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  });
 
       if (closest.type === "optic") {
         const o = closest.optic;
@@ -522,7 +884,15 @@
         if (ray.dx * nx + ray.dy * ny > 0) {
           nx = -nx;
           ny = -ny;
-        }
+          // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
         if (o.type === "mirror") {
           const dot = ray.dx * nx + ray.dy * ny;
@@ -536,8 +906,24 @@
             color: ray.color,
             power: ray.power,
             depth: ray.depth + 1
-          });
-        } else if (o.type === "fresnel") {
+            // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  });
+          // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  } else if (o.type === "fresnel") {
           // Fresnel lens: bends ray toward focal axis & amplifies power
           const offset = (closest.u - 0.5) * 2; // -1 to 1
           const bendAngle = -offset * 0.28;
@@ -552,8 +938,24 @@
             color: "#ffd86b",
             power: Math.min(2, ray.power + 1),
             depth: ray.depth + 1
-          });
-        } else if (o.type === "prism") {
+            // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  });
+          // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  } else if (o.type === "prism") {
           // Beacon Prism: redirects beam along prism axis + refracts secondary caustic ray
           const primaryAngle = o.angle + 0.55;
           const secondaryAngle = o.angle - 0.55;
@@ -568,9 +970,33 @@
               color: col,
               power: Math.min(2, ray.power + 1),
               depth: ray.depth + 1
-            });
-          }
-        } else if (o.type === "prism") {
+              // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  });
+            // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
+          // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  } else if (o.type === "prism") {
         // Faceted crystal Beacon Prism
         ctx.save();
         ctx.translate(o.x, o.y);
@@ -588,7 +1014,15 @@
         ctx.fill();
         ctx.stroke();
         ctx.restore();
-      } else if (o.type === "splitter") {
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  } else if (o.type === "splitter") {
           // Reflect + Transmit
           const dot = ray.dx * nx + ray.dy * ny;
           const rdx = ray.dx - 2 * dot * nx;
@@ -601,7 +1035,15 @@
             color: ray.color,
             power: ray.power,
             depth: ray.depth + 1
-          });
+            // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  });
           queue.push({
             x: closest.x + ray.dx * 2,
             y: closest.y + ray.dy * 2,
@@ -610,9 +1052,49 @@
             color: ray.color,
             power: ray.power,
             depth: ray.depth + 1
-          });
-        }
-      }
+            // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  });
+          // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
   }
 
@@ -625,6 +1107,14 @@
     let t = ((px - x1) * dx + (py - y1) * dy) / lenSq;
     t = Math.max(0, Math.min(1, t));
     return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   }
 
   function spawnParticles(x, y, color, count = 6) {
@@ -638,7 +1128,31 @@
         life: 0.45 + Math.random() * 0.25,
         maxLife: 0.7,
         color
-      });
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  });
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
   }
 
@@ -650,12 +1164,36 @@
     if (selectedOptic) {
       if (keys["KeyQ"]) selectedOptic.angle -= 1.8 * dt;
       if (keys["KeyE"]) selectedOptic.angle += 1.8 * dt;
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
     for (const o of levelData.optics) {
       if (o.autoRotate && o !== draggingOptic) {
         o.angle += o.autoRotate * dt;
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
     // Player movement, jump, gravity & collisions
     const moveLeft = keys["KeyA"] || keys["ArrowLeft"] || touchInput.left;
@@ -667,26 +1205,74 @@
     if (moveLeft && !moveRight) {
       player.vx = Math.max(-maxSpeed, player.vx - accel * dt);
       player.facing = -1;
-    } else if (moveRight && !moveLeft) {
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  } else if (moveRight && !moveLeft) {
       player.vx = Math.min(maxSpeed, player.vx + accel * dt);
       player.facing = 1;
-    } else {
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  } else {
       player.vx *= Math.pow(0.001, dt);
       if (Math.abs(player.vx) < 4) player.vx = 0;
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
 
     if (player.grounded) {
       player.coyoteTimer = 0.1;
-    } else {
-      player.coyoteTimer = Math.max(0, player.coyoteTimer - dt);
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  } else {
+      player.coyoteTimer = Math.max(0, player.coyoteTimer - dt);
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
     if (wantJump && player.coyoteTimer > 0) {
       player.vy = -470;
       player.grounded = false;
       player.coyoteTimer = 0;
       sfx.playTone(340, 0.09, "sine", 0.05);
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
 
     player.vy = Math.min(720, player.vy + 1150 * dt); // gravity
 
@@ -704,17 +1290,49 @@
       player.y = floorY - player.h / 2;
       player.vy = 0;
       player.grounded = true;
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
 
     // Update moving platforms
     const nowSec = performance.now() / 1000;
     for (const p of levelData.movingPlatforms) {
       if (p.axis === "x") {
         p.x = p.baseX + Math.sin(nowSec * p.speed) * p.range;
-      } else {
-        p.y = p.baseY + Math.sin(nowSec * p.speed) * p.range;
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  } else {
+        p.y = p.baseY + Math.sin(nowSec * p.speed) * p.range;
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
     // Update moving hazards & check player collision
     for (const h of levelData.hazards) {
@@ -726,8 +1344,24 @@
         resetPlayer();
         sfx.fail();
         spawnParticles(h.x, h.y, "#ff6b6b", 10);
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
     // Check dangerous water zones
     for (const z of levelData.dangerZones) {
@@ -740,8 +1374,24 @@
         resetPlayer();
         sfx.fail();
         spawnParticles(z.x + z.w / 2, z.y, "#ff6b6b", 10);
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
     // Coastal vessel platforms & moving platforms (one-way from above)
     if (player.vy >= 0) {
@@ -758,8 +1408,24 @@
           player.y = platTop - player.h / 2;
           player.vy = 0;
           player.grounded = true;
-        }
-      }
+          // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
       for (const p of levelData.movingPlatforms) {
         const platLeft = p.x - p.w / 2;
         const platRight = p.x + p.w / 2;
@@ -773,13 +1439,45 @@
           player.y = platTop - player.h / 2;
           player.vy = 0;
           player.grounded = true;
-        }
-      }
+          // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
     if (Math.abs(player.vx) > 15 && player.grounded) {
       player.walkPhase += dt * 12;
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
 
     // Checkpoint activation
     if (levelData.checkpoint && !levelData.checkpoint.reached) {
@@ -787,8 +1485,24 @@
         levelData.checkpoint.reached = true;
         sfx.energize(true);
         spawnParticles(levelData.checkpoint.x, levelData.checkpoint.y - 20, "#4ef2ff", 12);
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
     timeLeft -= dt;
     totalTimeSpent += dt;
@@ -804,10 +1518,26 @@
         () => {
           loadLevel(currentLevelIdx);
           gameState = "playing";
-        }
+          // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
       );
       return;
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
 
     traceRays();
 
@@ -823,10 +1553,34 @@
           vx: (Math.random() - 0.5) * 10,
           vy: 40,
           energized: 0 // 0 = normal, 1 = energized, 2 = supercharged (Fresnel)
-        });
-        sfx.drip();
-      }
+          // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  });
+        sfx.drip();
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
     // Update droplets
     for (let i = droplets.length - 1; i >= 0; i--) {
@@ -842,9 +1596,33 @@
             d.energized = seg.power;
             sfx.energize(seg.power > 1);
             spawnParticles(d.x, d.y, seg.power > 1 ? "#ffd86b" : "#4ef2ff", 5);
-          }
-        }
-      }
+            // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
+          // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
       // Check vessel collection
       let collected = false;
@@ -861,34 +1639,114 @@
             score += d.energized === 2 ? 25 : 10;
             sfx.vesselFill();
             spawnParticles(d.x, v.y - v.h / 2, d.energized === 2 ? "#ffd86b" : "#4ef2ff", 7);
-          } else {
+            // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  } else {
             spawnParticles(d.x, v.y - v.h / 2, "#3a5678", 3);
-          }
+            // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
           collected = true;
           break;
-        }
-      }
+          // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
       if (collected || d.y > H + 20) {
         droplets.splice(i, 1);
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
     // Drain vessels slowly (slower if illuminated) + interconnected overflow
     for (const v of levelData.vessels) {
       if (v.fill > 0 && v.fill < v.target) {
         const drainRate = v.illuminated ? v.drain * 0.35 : v.drain;
         v.fill = Math.max(0, v.fill - drainRate * dt);
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
       if (typeof v.linkedTo === "number" && v.fill > v.target * 0.6) {
         const targetVessel = levelData.vessels[v.linkedTo];
         if (targetVessel && targetVessel.fill < targetVessel.target) {
           const transfer = 4.5 * dt;
           v.fill = Math.max(0, v.fill - transfer);
           targetVessel.fill = Math.min(targetVessel.target, targetVessel.fill + transfer);
-        }
-      }
+          // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
     // Update particles
     for (let i = particles.length - 1; i >= 0; i--) {
@@ -897,7 +1755,15 @@
       p.y += p.vy * dt;
       p.life -= dt;
       if (p.life <= 0) particles.splice(i, 1);
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
 
     // Check if vessel levels match to open the Chronon Gate
     if (levelData.gate) {
@@ -910,16 +1776,56 @@
         levelData.gate.timer = levelData.timedGate || 0;
         sfx.win();
         spawnParticles(levelData.gate.x, levelData.gate.y, "#ffd86b", 14);
-      } else if (levelData.gate.open && levelData.timedGate > 0) {
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  } else if (levelData.gate.open && levelData.timedGate > 0) {
         levelData.gate.timer -= dt;
         if (levelData.gate.timer <= 0) {
           levelData.gate.open = false;
           sfx.fail();
-        }
-      } else if (!matched) {
-        levelData.gate.open = false;
-      }
+          // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  } else if (!matched) {
+        levelData.gate.open = false;
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
     // Check win condition (all vessels full + all storm relays activated if present)
     const relaysDone = levelData.relays.length === 0 || levelData.relays.every(r => r.active);
@@ -936,15 +1842,39 @@
       // Unlock next level
       if (currentLevelIdx + 1 < LEVELS.length) {
         unlockedLevel = Math.max(unlockedLevel, currentLevelIdx + 1);
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
       // Victory particle burst
       for (const v of levelData.vessels) {
         spawnParticles(v.x, v.y - v.h / 2, "#ffd86b", 14);
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
       if (levelData.gate) {
         spawnParticles(levelData.gate.x, levelData.gate.y, "#4ef2ff", 16);
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
       sfx.win();
       updateHUD();
@@ -969,14 +1899,46 @@
           if (isLast) {
             score = 0;
             totalTimeSpent = 0;
-          }
+            // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
           gameState = "playing";
-        }
+          // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
       );
       return;
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
 
     updateHUD();
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   }
 
   // Coastal environment state for in-game canvas
@@ -985,6 +1947,14 @@
     y: Math.random() * (H * 0.55),
     r: 0.6 + Math.random() * 1.3,
     phase: Math.random() * Math.PI * 2
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   }));
   let lightningAlpha = 0;
   let nextLightning = 5 + Math.random() * 7;
@@ -1006,12 +1976,28 @@
     if (t > nextLightning) {
       lightningAlpha = levelData && levelData.storm ? 0.45 + Math.random() * 0.25 : 0.28 + Math.random() * 0.22;
       nextLightning = t + (levelData && levelData.storm ? 2.5 + Math.random() * 3.5 : 6 + Math.random() * 9);
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
     if (lightningAlpha > 0.005) {
       ctx.fillStyle = `rgba(180, 225, 255, ${lightningAlpha.toFixed(3)})`;
       ctx.fillRect(0, 0, W, H * 0.65);
       lightningAlpha *= 0.88;
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
 
     // Twinkling stars
     for (const s of gameStars) {
@@ -1020,7 +2006,15 @@
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       ctx.fill();
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
 
     // Distant coastal headland silhouette
     ctx.fillStyle = "rgba(8, 15, 26, 0.72)";
@@ -1048,11 +2042,27 @@
       ctx.moveTo(0, H);
       for (let x = 0; x <= W; x += 20) {
         ctx.lineTo(x, w.y + Math.sin(x * w.freq + t * w.speed) * w.amp);
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
       ctx.lineTo(W, H);
       ctx.closePath();
       ctx.fill();
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
 
     // Subtle optical grid
     ctx.strokeStyle = "rgba(78, 242, 255, 0.035)";
@@ -1062,13 +2072,29 @@
       ctx.moveTo(x, 0);
       ctx.lineTo(x, H);
       ctx.stroke();
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
     for (let y = 0; y < H; y += 44) {
       ctx.beginPath();
       ctx.moveTo(0, y);
       ctx.lineTo(W, y);
       ctx.stroke();
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
 
     if (!levelData) return;
 
@@ -1087,7 +2113,15 @@
       ctx.lineWidth = 4;
       ctx.stroke();
       ctx.restore();
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
 
     // Draw moving platforms
     for (const p of levelData.movingPlatforms) {
@@ -1100,7 +2134,15 @@
       ctx.fill();
       ctx.stroke();
       ctx.restore();
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
 
     // Draw light rays with glow & prism-refraction bands
     for (const seg of raySegments) {
@@ -1119,7 +2161,15 @@
         ctx.moveTo(seg.x1, seg.y1);
         ctx.lineTo(seg.x2, seg.y2);
         ctx.stroke();
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
       ctx.strokeStyle = seg.color;
       ctx.shadowColor = seg.color;
@@ -1134,7 +2184,15 @@
       ctx.lineWidth = seg.power > 1 ? 1.8 : 1;
       ctx.stroke();
       ctx.restore();
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
 
     // Draw Lighthouse Beacon Prisms (emitters)
     for (const e of levelData.emitters) {
@@ -1168,7 +2226,15 @@
       ctx.closePath();
       ctx.fill();
       ctx.restore();
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
 
     // Draw Water-Drip Siphons (spouts with flow valve indicator)
     for (const s of levelData.spouts) {
@@ -1191,7 +2257,15 @@
       ctx.arc(s.x, s.y - 4, 4, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
 
     // Draw Chronon Gate (opens when vessel levels match)
     if (levelData.gate) {
@@ -1203,17 +2277,41 @@
       if (!g.open) {
         ctx.fillStyle = "rgba(75, 91, 115, 0.45)";
         ctx.fillRect(g.x - 18, g.y - 44, 36, 88);
-      } else {
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  } else {
         ctx.fillStyle = "rgba(255, 216, 107, 0.18)";
         ctx.fillRect(g.x - 18, g.y - 44, 36, 88);
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
       ctx.fillStyle = g.open ? "#ffd86b" : "#8fa3bf";
       ctx.font = "bold 10px Segoe UI, sans-serif";
       ctx.textAlign = "center";
       const label = g.open && levelData.timedGate > 0 ? `OPEN ${Math.ceil(g.timer)}s` : g.open ? "OPEN" : "MATCH";
       ctx.fillText(label, g.x, g.y - 54);
       ctx.restore();
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
 
     // Draw dangerous water zones
     for (const z of levelData.dangerZones) {
@@ -1227,7 +2325,15 @@
       ctx.lineTo(z.x + z.w, z.y);
       ctx.stroke();
       ctx.restore();
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
 
     // Draw moving obstacles (hazards)
     for (const h of levelData.hazards) {
@@ -1242,7 +2348,15 @@
       ctx.lineWidth = 2;
       ctx.stroke();
       ctx.restore();
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
 
     // Draw Target Lighthouse if present
     if (levelData.targetLighthouse) {
@@ -1267,7 +2381,15 @@
       ctx.arc(tl.x, tl.y, 11, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
 
     // Draw coastal platforms & Clepsydra vessels
     for (const v of levelData.vessels) {
@@ -1304,7 +2426,15 @@
         ctx.beginPath();
         ctx.roundRect(x + 3, y + v.h - 3 - fillH, v.w - 6, fillH, 7);
         ctx.fill();
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
       // Percentage text & side water-level gauge (hidden in thick fog unless illuminated)
       const fogDensity = levelData.fog ? 0.5 + 0.5 * Math.sin(t * 0.7) : 0;
@@ -1324,9 +2454,25 @@
         ctx.moveTo(gx, ty);
         ctx.lineTo(gx + (k % 2 === 0 ? 6 : 3), ty);
         ctx.stroke();
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
       ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
+      ctx.restore();
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
     // Draw droplets
     for (const d of droplets) {
@@ -1336,12 +2482,28 @@
       if (d.energized > 0) {
         ctx.shadowColor = color;
         ctx.shadowBlur = 12;
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
       ctx.beginPath();
       ctx.arc(d.x, d.y, d.energized === 2 ? 6.5 : 5, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
 
     // Draw optics
     for (const o of levelData.optics) {
@@ -1357,7 +2519,15 @@
         ctx.moveTo(ep.x1, ep.y1);
         ctx.lineTo(ep.x2, ep.y2);
         ctx.stroke();
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
       if (o.type === "mirror") {
         ctx.strokeStyle = "#d4a853";
@@ -1371,7 +2541,15 @@
         ctx.strokeStyle = "#b8f6ff";
         ctx.lineWidth = 2.5;
         ctx.stroke();
-      } else if (o.type === "fresnel") {
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  } else if (o.type === "fresnel") {
         ctx.strokeStyle = "#ffd86b";
         ctx.lineWidth = 8;
         ctx.setLineDash([8, 5]);
@@ -1380,7 +2558,15 @@
         ctx.lineTo(ep.x2, ep.y2);
         ctx.stroke();
         ctx.setLineDash([]);
-      } else if (o.type === "prism") {
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  } else if (o.type === "prism") {
         // Faceted crystal Beacon Prism
         ctx.save();
         ctx.translate(o.x, o.y);
@@ -1398,14 +2584,30 @@
         ctx.fill();
         ctx.stroke();
         ctx.restore();
-      } else if (o.type === "splitter") {
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  } else if (o.type === "splitter") {
         ctx.strokeStyle = "#7be8ff";
         ctx.lineWidth = 5;
         ctx.beginPath();
         ctx.moveTo(ep.x1, ep.y1);
         ctx.lineTo(ep.x2, ep.y2);
         ctx.stroke();
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
       // Center pivot
       ctx.fillStyle = isSel ? "#4ef2ff" : "#d4a853";
@@ -1413,7 +2615,15 @@
       ctx.arc(o.x, o.y, 5, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
 
     // Draw particles
     for (const p of particles) {
@@ -1424,7 +2634,15 @@
       ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
 
     // Draw Storm Relays if present
     for (const r of levelData.relays) {
@@ -1444,7 +2662,15 @@
       ctx.arc(r.x, r.y - 6, 5, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
 
     // Draw playable character (Lighthouse Keeper)
     drawPlayer();
@@ -1461,9 +2687,25 @@
         ctx.moveTo(rx, ry);
         ctx.lineTo(rx - 8, ry + 18);
         ctx.stroke();
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
       ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
+      ctx.restore();
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
     // Draw Checkpoint flag if present
     if (levelData.checkpoint) {
@@ -1484,7 +2726,15 @@
       ctx.closePath();
       ctx.fill();
       ctx.restore();
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
 
     // Drifting Sea Fog (dynamic visibility, faster/unpredictable in later levels)
     if (levelData.fog) {
@@ -1502,9 +2752,25 @@
         grad.addColorStop(1, "rgba(170, 210, 235, 0)");
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, W, H);
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
       ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
+      ctx.restore();
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
     // Warning indicator when gate timer < 3s or level timer < 12s
     if ((levelData.gate && levelData.gate.open && levelData.timedGate > 0 && levelData.gate.timer < 3) || timeLeft < 12) {
@@ -1514,8 +2780,24 @@
         ctx.lineWidth = 6;
         ctx.strokeRect(3, 3, W - 6, H - 6);
         ctx.restore();
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
     // Simple on-screen instruction banner for Level 1 (or any level with a hint)
     if (levelData.hint) {
@@ -1533,6 +2815,22 @@
       ctx.textAlign = "center";
       ctx.fillText(levelData.hint, W / 2, 31);
       ctx.restore();
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
   }
 
@@ -1571,6 +2869,14 @@
     ctx.fill();
 
     ctx.restore();
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   }
 
   // Main loop
@@ -1579,10 +2885,26 @@
     lastTime = now;
     if (!mainMenu.classList.contains("hidden")) {
       drawLighthouseMenu(now / 1000);
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
     update(dt);
     draw();
     requestAnimationFrame(loop);
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   }
 
   // Animated Lighthouse & Ocean Waves Menu Background
@@ -1591,6 +2913,14 @@
     y: Math.random() * (H * 0.62),
     r: 0.7 + Math.random() * 1.5,
     phase: Math.random() * Math.PI * 2
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   }));
   let highGlow = true;
 
@@ -1613,7 +2943,15 @@
       c.beginPath();
       c.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       c.fill();
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
 
     // Distant moon
     c.save();
@@ -1647,7 +2985,15 @@
       c.lineTo(Math.cos(angle + spread) * len, Math.sin(angle + spread) * len);
       c.closePath();
       c.fill();
-    };
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  };
 
     drawBeam(Math.PI + sweep, 0.14, 920, highGlow ? 0.34 : 0.2);
     drawBeam(sweep, 0.11, 420, highGlow ? 0.22 : 0.12);
@@ -1712,10 +3058,34 @@
       for (let x = 0; x <= W; x += 16) {
         const y = w.y + Math.sin(x * w.freq + t * w.speed) * w.amp + Math.cos(x * 0.007 - t * 0.8) * 4;
         c.lineTo(x, y);
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
       c.lineTo(W, H);
       c.closePath();
       c.fill();
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
   }
 
@@ -1725,7 +3095,23 @@
     return {
       x: ((evt.clientX - rect.left) / rect.width) * W,
       y: ((evt.clientY - rect.top) / rect.height) * H
-    };
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  };
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   }
 
   canvas.addEventListener("mousedown", e => {
@@ -1739,8 +3125,24 @@
         spawnParticles(em.x, em.y, em.color, 5);
         sfx.playTone(720, 0.08, "triangle", 0.05);
         return;
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
     // Click water-drip siphon (spout) to cycle flow mode
     for (const sp of levelData.spouts) {
@@ -1749,8 +3151,24 @@
         spawnParticles(sp.x, sp.y, "#4ef2ff", 5);
         sfx.playTone(540 + sp.flowMode * 120, 0.08, "sine", 0.05);
         return;
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
     for (const o of levelData.optics) {
       const ep = opticEndpoints(o);
@@ -1760,9 +3178,41 @@
           draggingOptic = o;
           dragOffset.x = o.x - pos.x;
           dragOffset.y = o.y - pos.y;
-        }
+          // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
         return;
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
   });
 
@@ -1771,16 +3221,48 @@
     const pos = getCanvasPos(e);
     draggingOptic.x = Math.max(40, Math.min(W - 40, pos.x + dragOffset.x));
     draggingOptic.y = Math.max(40, Math.min(H - 40, pos.y + dragOffset.y));
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   });
 
   window.addEventListener("mouseup", () => {
     draggingOptic = null;
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   });
 
   canvas.addEventListener("wheel", e => {
     e.preventDefault();
     if (selectedOptic) {
       selectedOptic.angle += (e.deltaY > 0 ? 1 : -1) * 0.08;
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
   }, { passive: false });
 
@@ -1795,8 +3277,24 @@
         spawnParticles(r.x, r.y - 10, "#4ef2ff", 14);
         sfx.energize(true);
         return;
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
     // Check nearby beacon prism (emitter)
     for (const em of levelData.emitters) {
@@ -1805,8 +3303,24 @@
         spawnParticles(em.x, em.y, em.color, 6);
         sfx.playTone(720, 0.09, "triangle", 0.06);
         return;
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
     // Check nearby water-drip siphon (spout)
     for (const sp of levelData.spouts) {
@@ -1815,8 +3329,24 @@
         spawnParticles(sp.x, sp.y, "#4ef2ff", 5);
         sfx.playTone(540 + sp.flowMode * 120, 0.09, "sine", 0.05);
         return;
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
 
     // Find nearest optic within 95px and select + rotate it
     let nearest = null;
@@ -1826,13 +3356,45 @@
       if (d < bestDist) {
         bestDist = d;
         nearest = o;
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
+  }
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
     if (nearest) {
       selectedOptic = nearest;
       nearest.angle += 0.26;
       spawnParticles(nearest.x, nearest.y, "#4ef2ff", 6);
       sfx.playTone(660, 0.1, "triangle", 0.06);
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
   }
 
@@ -1840,13 +3402,45 @@
     keys[e.code] = true;
     if (e.code === "KeyF" || e.code === "Enter") {
       playerInteract();
-    } else if (e.code === "KeyR") {
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  } else if (e.code === "KeyR") {
       loadLevel(currentLevelIdx);
       gameState = "playing";
       overlay.classList.add("hidden");
-    } else if (e.code === "KeyM") {
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  } else if (e.code === "KeyM") {
       sfx.muted = !sfx.muted;
       syncSoundButtons();
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
   });
 
@@ -1858,16 +3452,40 @@
       sfx.init();
       el.classList.add("active");
       onDown();
-    };
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  };
     const end = e => {
       e.preventDefault();
       el.classList.remove("active");
       onUp();
-    };
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  };
     el.addEventListener("pointerdown", start);
     el.addEventListener("pointerup", end);
     el.addEventListener("pointercancel", end);
     el.addEventListener("pointerleave", end);
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   }
 
   bindHoldButton(document.getElementById("touch-left"), () => (touchInput.left = true), () => (touchInput.left = false));
@@ -1878,11 +3496,35 @@
     touchInteractBtn.addEventListener("pointerdown", e => {
       e.preventDefault();
       playerInteract();
-    });
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  });
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   }
 
   window.addEventListener("keyup", e => {
     keys[e.code] = false;
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   });
 
   // HUD Buttons
@@ -1890,28 +3532,76 @@
     loadLevel(currentLevelIdx - 1);
     gameState = "playing";
     overlay.classList.add("hidden");
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   };
   btnNext.onclick = () => {
     if (currentLevelIdx < unlockedLevel) {
       loadLevel(currentLevelIdx + 1);
       gameState = "playing";
       overlay.classList.add("hidden");
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
     }
   };
   btnReset.onclick = () => {
     loadLevel(currentLevelIdx);
     gameState = "playing";
     overlay.classList.add("hidden");
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   };
   function syncSoundButtons() {
     btnSound.textContent = sfx.muted ? "🔇" : "🔊";
     menuSound.textContent = sfx.muted ? "🔇 Sound: Off" : "🔊 Sound: On";
     sfx.updateMusicVolume();
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   }
 
   btnSound.onclick = () => {
     sfx.muted = !sfx.muted;
     syncSoundButtons();
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   };
   btnHelp.onclick = () => {
     const prevState = gameState;
@@ -1922,14 +3612,38 @@
       "Resume",
       () => {
         gameState = prevState === "menu" ? "playing" : prevState;
-      }
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }
     );
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   };
 
   overlayMenuBtn.onclick = () => {
     overlay.classList.add("hidden");
     gameState = "menu";
     mainMenu.classList.remove("hidden");
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   };
 
   // Main Menu Actions
@@ -1937,6 +3651,14 @@
     menuModalTitle.textContent = title;
     menuModalBody.innerHTML = html;
     menuModal.classList.remove("hidden");
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   }
 
   menuModalClose.onclick = () => menuModal.classList.add("hidden");
@@ -1946,6 +3668,14 @@
     mainMenu.classList.add("hidden");
     loadLevel(currentLevelIdx);
     gameState = "playing";
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   };
 
   menuLevels.onclick = () => {
@@ -1958,7 +3688,15 @@
         <span>${lvl.name}</span>
         <span>${locked ? "🔒 Locked" : `${starsHtml || `${lvl.vessels.length} Vessels`} • ${lvl.timeLimit}s`}</span>
       </button>`;
-    }).join("")}</div>`;
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  }).join("")}</div>`;
     openMenuModal("Select Level", listHtml);
     menuModalBody.querySelectorAll(".level-item-btn:not(.locked)").forEach(btn => {
       btn.onclick = () => {
@@ -1967,8 +3705,32 @@
         mainMenu.classList.add("hidden");
         loadLevel(idx);
         gameState = "playing";
-      };
-    });
+        // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  };
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  });
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   };
 
   menuInstructions.onclick = () => {
@@ -1984,12 +3746,28 @@
         <div class="ctrl-item"><kbd>M</kbd> Mute audio</div>
       </div>`
     );
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   };
 
   menuSound.onclick = () => {
     sfx.init();
     sfx.muted = !sfx.muted;
     syncSoundButtons();
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   };
 
   menuSettings.onclick = () => {
@@ -2010,16 +3788,48 @@
     );
     document.getElementById("set-vol").oninput = e => {
       sfx.volume = parseFloat(e.target.value);
-    };
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  };
     document.getElementById("set-music-vol").oninput = e => {
       sfx.musicVolume = parseFloat(e.target.value);
       sfx.updateMusicVolume();
-    };
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  };
     const glowBtn = document.getElementById("set-glow");
     glowBtn.onclick = () => {
       highGlow = !highGlow;
       glowBtn.textContent = highGlow ? "High" : "Soft";
-    };
+      // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
+  };
+    // Smooth level transition fade-in
+    if (transitionAlpha > 0.01) {
+      ctx.save();
+      ctx.fillStyle = `rgba(5, 10, 20, ${transitionAlpha.toFixed(3)})`;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+      transitionAlpha *= 0.88;
+    }
   };
 
   // Boot
