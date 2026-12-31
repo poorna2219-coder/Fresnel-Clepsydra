@@ -209,12 +209,17 @@
     {
       name: "V. Chromatic Clockwork",
       timeLimit: 110,
-      hint: "The Ultimate Challenge: Combine Sea Fog, Rotating Prisms, Cascading Vessels, and the 6s Gate!",
+      hint: "FINAL STORM: Activate both Storm Relays (F) & fill all 3 vessels to restore the Main Beacon!",
       fog: true,
       fogFast: true,
+      storm: true,
       hiddenTargets: true,
       timedGate: 6,
       targetLighthouse: { x: 995, y: 185 },
+      relays: [
+        { x: 250, y: 605, active: false },
+        { x: 710, y: 605, active: false }
+      ],
       emitters: [
         { x: 100, y: 150, angle: 0.15, color: "#4ef2ff" },
         { x: 100, y: 460, angle: -0.25, color: "#ffcf5c" }
@@ -319,9 +324,11 @@
       timedGate: src.timedGate || 0,
       fog: !!src.fog,
       fogFast: !!src.fogFast,
+      storm: !!src.storm,
       hiddenTargets: !!src.hiddenTargets,
       checkpoint: src.checkpoint ? { ...src.checkpoint } : null,
       targetLighthouse: src.targetLighthouse ? { ...src.targetLighthouse } : null,
+      relays: (src.relays || []).map(r => ({ ...r })),
       gate: src.vessels.length > 1 ? { x: W - 90, y: 540, open: false, timer: 0 } : null
     };
     timeLeft = src.timeLimit;
@@ -860,8 +867,9 @@
       }
     }
 
-    // Check win condition
-    if (levelData.vessels.every(v => v.fill >= v.target)) {
+    // Check win condition (all vessels full + all storm relays activated if present)
+    const relaysDone = levelData.relays.length === 0 || levelData.relays.every(r => r.active);
+    if (relaysDone && levelData.vessels.every(v => v.fill >= v.target)) {
       gameState = "won";
       const timeBonus = Math.ceil(timeLeft) * 15;
       score += timeBonus;
@@ -930,10 +938,10 @@
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, W, H);
 
-    // Atmospheric lightning flash
+    // Atmospheric lightning flash (more frequent in storm)
     if (t > nextLightning) {
-      lightningAlpha = 0.28 + Math.random() * 0.22;
-      nextLightning = t + 6 + Math.random() * 9;
+      lightningAlpha = levelData && levelData.storm ? 0.45 + Math.random() * 0.25 : 0.28 + Math.random() * 0.22;
+      nextLightning = t + (levelData && levelData.storm ? 2.5 + Math.random() * 3.5 : 6 + Math.random() * 9);
     }
     if (lightningAlpha > 0.005) {
       ctx.fillStyle = `rgba(180, 225, 255, ${lightningAlpha.toFixed(3)})`;
@@ -1354,8 +1362,44 @@
       ctx.restore();
     }
 
+    // Draw Storm Relays if present
+    for (const r of levelData.relays) {
+      ctx.save();
+      ctx.fillStyle = "#182334";
+      ctx.strokeStyle = r.active ? "#4ef2ff" : "#ff6b6b";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(r.x - 14, r.y - 22, 28, 36, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = r.active ? "#4ef2ff" : "#ff6b6b";
+      ctx.shadowColor = r.active ? "#4ef2ff" : "#ff6b6b";
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y - 6, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     // Draw playable character (Lighthouse Keeper)
     drawPlayer();
+
+    // Driving Storm Rain
+    if (levelData.storm) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(160, 215, 255, 0.28)";
+      ctx.lineWidth = 1.2;
+      for (let i = 0; i < 55; i++) {
+        const rx = ((i * 97 + t * 420) % (W + 80)) - 40;
+        const ry = ((i * 61 + t * 680) % (H + 40)) - 20;
+        ctx.beginPath();
+        ctx.moveTo(rx, ry);
+        ctx.lineTo(rx - 8, ry + 18);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
 
     // Draw Checkpoint flag if present
     if (levelData.checkpoint) {
@@ -1676,6 +1720,16 @@
   function playerInteract() {
     if (gameState !== "playing") return;
     sfx.init();
+
+    // Check nearby Storm Relays
+    for (const r of levelData.relays) {
+      if (!r.active && Math.hypot(r.x - player.x, r.y - player.y) < 75) {
+        r.active = true;
+        spawnParticles(r.x, r.y - 10, "#4ef2ff", 14);
+        sfx.energize(true);
+        return;
+      }
+    }
 
     // Check nearby beacon prism (emitter)
     for (const em of levelData.emitters) {
