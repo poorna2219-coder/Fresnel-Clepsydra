@@ -146,8 +146,12 @@
       timedGate: 12
     },
     {
-      name: "III. Twin Vessels",
-      timeLimit: 75,
+      name: "III. Sea Fog & Prisms",
+      timeLimit: 85,
+      hint: "Sea fog hides vessel levels—illuminate vessels with light beams and time the 8s Gate!",
+      fog: true,
+      hiddenTargets: true,
+      timedGate: 8,
       emitters: [{ x: 110, y: 170, angle: 0.05, color: "#4ef2ff" }],
       spouts: [
         { x: 470, y: 55, rate: 0.6 },
@@ -159,7 +163,8 @@
       ],
       optics: [
         { type: "splitter", x: 330, y: 190, angle: 0.72, len: 110, movable: true },
-        { type: "mirror", x: 650, y: 200, angle: 0.68, len: 110, movable: true }
+        { type: "fresnel", x: 540, y: 200, angle: 0.05, len: 115, movable: true },
+        { type: "mirror", x: 690, y: 200, angle: 0.68, len: 110, movable: true }
       ],
       walls: []
     },
@@ -273,6 +278,8 @@
       hazards: (src.hazards || []).map(h => ({ ...h })),
       dangerZones: (src.dangerZones || []).map(z => ({ ...z })),
       timedGate: src.timedGate || 0,
+      fog: !!src.fog,
+      hiddenTargets: !!src.hiddenTargets,
       gate: src.vessels.length > 1 ? { x: W - 90, y: 540, open: false, timer: 0 } : null
     };
     timeLeft = src.timeLimit;
@@ -924,10 +931,25 @@
       ctx.restore();
     }
 
-    // Draw light rays with glow
+    // Draw light rays with glow & prism-refraction bands
     for (const seg of raySegments) {
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
+
+      if (levelData.fog) {
+        // Glowing prism-refraction band
+        const bandGrad = ctx.createLinearGradient(seg.x1, seg.y1, seg.x2, seg.y2);
+        bandGrad.addColorStop(0, "rgba(78, 242, 255, 0.14)");
+        bandGrad.addColorStop(0.5, "rgba(255, 216, 107, 0.18)");
+        bandGrad.addColorStop(1, "rgba(180, 120, 255, 0.14)");
+        ctx.strokeStyle = bandGrad;
+        ctx.lineWidth = seg.power > 1 ? 26 : 18;
+        ctx.beginPath();
+        ctx.moveTo(seg.x1, seg.y1);
+        ctx.lineTo(seg.x2, seg.y2);
+        ctx.stroke();
+      }
+
       ctx.strokeStyle = seg.color;
       ctx.shadowColor = seg.color;
       ctx.shadowBlur = seg.power > 1 ? 20 : 12;
@@ -1088,11 +1110,13 @@
         ctx.fill();
       }
 
-      // Percentage text & side water-level gauge
+      // Percentage text & side water-level gauge (hidden in thick fog unless illuminated)
+      const fogDensity = levelData.fog ? 0.5 + 0.5 * Math.sin(t * 0.7) : 0;
+      const showTarget = !levelData.hiddenTargets || v.illuminated || fogDensity < 0.45;
       ctx.fillStyle = "#e8eef7";
       ctx.font = "bold 13px Segoe UI, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(`${Math.round(pct * 100)}%`, v.x, v.y + 5);
+      ctx.fillText(showTarget ? `${Math.round(pct * 100)}%` : "??%", v.x, v.y + 5);
 
       // Side water-level indicator ticks
       const gx = x + v.w + 5;
@@ -1190,6 +1214,22 @@
 
     // Draw playable character (Lighthouse Keeper)
     drawPlayer();
+
+    // Drifting Sea Fog (dynamic visibility)
+    if (levelData.fog) {
+      const fogAlpha = 0.22 + 0.26 * Math.sin(t * 0.7);
+      ctx.save();
+      for (let i = 0; i < 4; i++) {
+        const fx = ((t * (22 + i * 9) + i * 310) % (W + 320)) - 160;
+        const fy = 180 + i * 110;
+        const grad = ctx.createRadialGradient(fx, fy, 30, fx, fy, 260);
+        grad.addColorStop(0, `rgba(170, 210, 235, ${fogAlpha.toFixed(3)})`);
+        grad.addColorStop(1, "rgba(170, 210, 235, 0)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+      }
+      ctx.restore();
+    }
 
     // Simple on-screen instruction banner for Level 1 (or any level with a hint)
     if (levelData.hint) {
