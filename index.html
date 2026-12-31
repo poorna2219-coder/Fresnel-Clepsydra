@@ -47,7 +47,7 @@
       <canvas id="game-canvas" width="1100" height="660"></canvas>
 
       <!-- Start / Level Complete / Game Over Overlay -->
-      <div id="overlay" class="overlay">
+      <div id="overlay" class="overlay hidden">
         <div class="overlay-card">
           <div class="overlay-badge">OPTICAL WATER-CLOCK PUZZLE</div>
           <h2 id="overlay-title">Fresnel Clepsydra</h2>
@@ -60,7 +60,39 @@
             <div class="ctrl-item"><kbd>R</kbd> Reset level</div>
             <div class="ctrl-item"><kbd>M</kbd> Mute audio</div>
           </div>
-          <button id="overlay-action" class="primary-btn">Begin Calibration</button>
+          <div class="overlay-actions">
+            <button id="overlay-action" class="primary-btn">Begin Calibration</button>
+            <button id="overlay-menu-btn" class="secondary-btn">Main Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lighthouse Main Menu -->
+      <div id="main-menu" class="main-menu">
+        <canvas id="menu-bg-canvas" width="1100" height="660"></canvas>
+        <div class="menu-vignette"></div>
+
+        <div class="menu-content">
+          <div class="menu-crest">◈ MARITIME OPTICS &amp; CHRONOMETRY ◈</div>
+          <h1 class="adventure-title">FRESNEL<br /><span>CLEPSYDRA</span></h1>
+          <p class="adventure-tagline">Bend the Lighthouse Beam. Awaken the Sunken Water-Clocks.</p>
+
+          <nav class="menu-nav" aria-label="Main Menu">
+            <button id="menu-play" class="menu-btn menu-btn-primary">▶ Play</button>
+            <button id="menu-levels" class="menu-btn">◈ Levels</button>
+            <button id="menu-instructions" class="menu-btn">? Instructions</button>
+            <button id="menu-sound" class="menu-btn">🔊 Sound: On</button>
+            <button id="menu-settings" class="menu-btn">⚙ Settings</button>
+          </nav>
+        </div>
+
+        <!-- Menu Sub-panel (Levels / Instructions / Settings) -->
+        <div id="menu-modal" class="menu-modal hidden">
+          <div class="menu-modal-card">
+            <button id="menu-modal-close" class="modal-close" title="Close">✕</button>
+            <h2 id="menu-modal-title">Levels</h2>
+            <div id="menu-modal-body"></div>
+          </div>
         </div>
       </div>
     </main>

@@ -22,11 +22,27 @@
   const btnSound = document.getElementById("btn-sound");
   const btnHelp = document.getElementById("btn-help");
 
+  // Main Menu elements
+  const mainMenu = document.getElementById("main-menu");
+  const menuBgCanvas = document.getElementById("menu-bg-canvas");
+  const menuCtx = menuBgCanvas.getContext("2d");
+  const menuPlay = document.getElementById("menu-play");
+  const menuLevels = document.getElementById("menu-levels");
+  const menuInstructions = document.getElementById("menu-instructions");
+  const menuSound = document.getElementById("menu-sound");
+  const menuSettings = document.getElementById("menu-settings");
+  const menuModal = document.getElementById("menu-modal");
+  const menuModalTitle = document.getElementById("menu-modal-title");
+  const menuModalBody = document.getElementById("menu-modal-body");
+  const menuModalClose = document.getElementById("menu-modal-close");
+  const overlayMenuBtn = document.getElementById("overlay-menu-btn");
+
   // Audio synthesizer (zero external assets)
   class SoundFX {
     constructor() {
       this.ctx = null;
       this.muted = false;
+      this.volume = 1.0;
     }
     init() {
       if (!this.ctx) {
@@ -44,7 +60,7 @@
       const gain = this.ctx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(vol, now);
+      gain.gain.setValueAtTime(vol * this.volume, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
       osc.connect(gain);
       gain.connect(this.ctx.destination);
@@ -770,9 +786,146 @@
   function loop(now) {
     const dt = Math.min(0.05, (now - lastTime) / 1000);
     lastTime = now;
+    if (!mainMenu.classList.contains("hidden")) {
+      drawLighthouseMenu(now / 1000);
+    }
     update(dt);
     draw();
     requestAnimationFrame(loop);
+  }
+
+  // Animated Lighthouse & Ocean Waves Menu Background
+  const menuStars = Array.from({ length: 65 }, () => ({
+    x: Math.random() * W,
+    y: Math.random() * (H * 0.62),
+    r: 0.7 + Math.random() * 1.5,
+    phase: Math.random() * Math.PI * 2
+  }));
+  let highGlow = true;
+
+  function drawLighthouseMenu(t) {
+    const c = menuCtx;
+    c.clearRect(0, 0, W, H);
+
+    // Night sky gradient
+    const sky = c.createLinearGradient(0, 0, 0, H * 0.75);
+    sky.addColorStop(0, "#040811");
+    sky.addColorStop(0.55, "#0b172a");
+    sky.addColorStop(1, "#132944");
+    c.fillStyle = sky;
+    c.fillRect(0, 0, W, H);
+
+    // Twinkling stars
+    for (const s of menuStars) {
+      const alpha = 0.35 + 0.55 * Math.sin(t * 1.6 + s.phase);
+      c.fillStyle = `rgba(220, 240, 255, ${alpha.toFixed(2)})`;
+      c.beginPath();
+      c.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      c.fill();
+    }
+
+    // Distant moon
+    c.save();
+    c.fillStyle = "#eef6ff";
+    c.shadowColor = "#9ad8ff";
+    c.shadowBlur = 24;
+    c.beginPath();
+    c.arc(540, 105, 22, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+
+    // Lighthouse position on right cliff
+    const lx = 835;
+    const ly = 210;
+
+    // Sweeping Fresnel Lighthouse Beams
+    const sweep = Math.sin(t * 0.55) * 0.28 - 0.12;
+    c.save();
+    c.translate(lx, ly);
+    c.globalCompositeOperation = "lighter";
+
+    const drawBeam = (angle, spread, len, alpha) => {
+      const grad = c.createLinearGradient(0, 0, Math.cos(angle) * len, Math.sin(angle) * len);
+      grad.addColorStop(0, `rgba(255, 228, 140, ${alpha})`);
+      grad.addColorStop(0.45, `rgba(78, 242, 255, ${alpha * 0.55})`);
+      grad.addColorStop(1, "rgba(78, 242, 255, 0)");
+      c.fillStyle = grad;
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.lineTo(Math.cos(angle - spread) * len, Math.sin(angle - spread) * len);
+      c.lineTo(Math.cos(angle + spread) * len, Math.sin(angle + spread) * len);
+      c.closePath();
+      c.fill();
+    };
+
+    drawBeam(Math.PI + sweep, 0.14, 920, highGlow ? 0.34 : 0.2);
+    drawBeam(sweep, 0.11, 420, highGlow ? 0.22 : 0.12);
+    c.restore();
+
+    // Rocky cliff
+    c.fillStyle = "#0a111c";
+    c.beginPath();
+    c.moveTo(720, 520);
+    c.lineTo(780, 445);
+    c.lineTo(905, 445);
+    c.lineTo(990, 515);
+    c.lineTo(W, 535);
+    c.lineTo(W, H);
+    c.lineTo(680, H);
+    c.closePath();
+    c.fill();
+
+    // Lighthouse tower
+    c.save();
+    const towerGrad = c.createLinearGradient(lx - 26, 0, lx + 26, 0);
+    towerGrad.addColorStop(0, "#1c283b");
+    towerGrad.addColorStop(0.5, "#334663");
+    towerGrad.addColorStop(1, "#131c2b");
+    c.fillStyle = towerGrad;
+    c.beginPath();
+    c.moveTo(lx - 28, 450);
+    c.lineTo(lx - 18, ly + 22);
+    c.lineTo(lx + 18, ly + 22);
+    c.lineTo(lx + 28, 450);
+    c.closePath();
+    c.fill();
+
+    // Brass gallery & lantern room
+    c.fillStyle = "#d4a853";
+    c.fillRect(lx - 23, ly + 18, 46, 6);
+    c.fillStyle = "#ffd86b";
+    c.shadowColor = "#ffd86b";
+    c.shadowBlur = highGlow ? 34 : 16;
+    c.beginPath();
+    c.arc(lx, ly, 15, 0, Math.PI * 2);
+    c.fill();
+
+    // Lighthouse dome
+    c.shadowBlur = 0;
+    c.fillStyle = "#1d2a3d";
+    c.beginPath();
+    c.arc(lx, ly - 14, 18, Math.PI, 0);
+    c.fill();
+    c.restore();
+
+    // Animated Ocean Waves (3 layered sine waves)
+    const layers = [
+      { y: 495, amp: 9, freq: 0.012, speed: 1.1, color: "rgba(14, 42, 74, 0.85)" },
+      { y: 525, amp: 12, freq: 0.016, speed: 1.55, color: "rgba(18, 62, 102, 0.88)" },
+      { y: 562, amp: 15, freq: 0.02, speed: 2.05, color: "rgba(24, 92, 138, 0.92)" }
+    ];
+    for (const w of layers) {
+      c.fillStyle = w.color;
+      c.beginPath();
+      c.moveTo(0, H);
+      for (let x = 0; x <= W; x += 16) {
+        const y = w.y + Math.sin(x * w.freq + t * w.speed) * w.amp + Math.cos(x * 0.007 - t * 0.8) * 4;
+        c.lineTo(x, y);
+      }
+      c.lineTo(W, H);
+      c.closePath();
+      c.fill();
+    }
   }
 
   // Input handling
@@ -851,9 +1004,14 @@
     gameState = "playing";
     overlay.classList.add("hidden");
   };
+  function syncSoundButtons() {
+    btnSound.textContent = sfx.muted ? "🔇" : "🔊";
+    menuSound.textContent = sfx.muted ? "🔇 Sound: Off" : "🔊 Sound: On";
+  }
+
   btnSound.onclick = () => {
     sfx.muted = !sfx.muted;
-    btnSound.textContent = sfx.muted ? "🔇" : "🔊";
+    syncSoundButtons();
   };
   btnHelp.onclick = () => {
     const prevState = gameState;
@@ -868,12 +1026,94 @@
     );
   };
 
-  // Boot
-  loadLevel(0);
-  overlayAction.onclick = () => {
-    sfx.init();
+  overlayMenuBtn.onclick = () => {
     overlay.classList.add("hidden");
+    gameState = "menu";
+    mainMenu.classList.remove("hidden");
+  };
+
+  // Main Menu Actions
+  function openMenuModal(title, html) {
+    menuModalTitle.textContent = title;
+    menuModalBody.innerHTML = html;
+    menuModal.classList.remove("hidden");
+  }
+
+  menuModalClose.onclick = () => menuModal.classList.add("hidden");
+
+  menuPlay.onclick = () => {
+    sfx.init();
+    mainMenu.classList.add("hidden");
+    loadLevel(currentLevelIdx);
     gameState = "playing";
   };
+
+  menuLevels.onclick = () => {
+    sfx.init();
+    const listHtml = `<div class="level-grid">${LEVELS.map(
+      (lvl, idx) =>
+        `<button class="level-item-btn" data-lvl="${idx}">
+          <span>${lvl.name}</span>
+          <span>${lvl.vessels.length} Vessel${lvl.vessels.length > 1 ? "s" : ""} • ${lvl.timeLimit}s</span>
+        </button>`
+    ).join("")}</div>`;
+    openMenuModal("Select Level", listHtml);
+    menuModalBody.querySelectorAll(".level-item-btn").forEach(btn => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.lvl);
+        menuModal.classList.add("hidden");
+        mainMenu.classList.add("hidden");
+        loadLevel(idx);
+        gameState = "playing";
+      };
+    });
+  };
+
+  menuInstructions.onclick = () => {
+    openMenuModal(
+      "Instructions",
+      `<p style="color:#8fa3bf;line-height:1.6;margin-bottom:14px;">
+        Direct the <strong>Fresnel Light Beams</strong> onto falling water droplets to energize them before they land in the <strong>Clepsydra Vessels</strong>.
+      </p>
+      <div class="controls-grid">
+        <div class="ctrl-item"><kbd>Drag</kbd> Move optics</div>
+        <div class="ctrl-item"><kbd>Scroll</kbd> / <kbd>Q E</kbd> Rotate</div>
+        <div class="ctrl-item"><kbd>R</kbd> Reset level</div>
+        <div class="ctrl-item"><kbd>M</kbd> Mute audio</div>
+      </div>`
+    );
+  };
+
+  menuSound.onclick = () => {
+    sfx.init();
+    sfx.muted = !sfx.muted;
+    syncSoundButtons();
+  };
+
+  menuSettings.onclick = () => {
+    openMenuModal(
+      "Settings",
+      `<div class="setting-row">
+        <span>Master Volume</span>
+        <input id="set-vol" type="range" min="0" max="1" step="0.05" value="${sfx.volume}" />
+      </div>
+      <div class="setting-row">
+        <span>Lighthouse Glow</span>
+        <button id="set-glow" class="hud-btn">${highGlow ? "High" : "Soft"}</button>
+      </div>`
+    );
+    document.getElementById("set-vol").oninput = e => {
+      sfx.volume = parseFloat(e.target.value);
+    };
+    const glowBtn = document.getElementById("set-glow");
+    glowBtn.onclick = () => {
+      highGlow = !highGlow;
+      glowBtn.textContent = highGlow ? "High" : "Soft";
+    };
+  };
+
+  // Boot
+  loadLevel(0);
+  syncSoundButtons();
   requestAnimationFrame(loop);
 })();
