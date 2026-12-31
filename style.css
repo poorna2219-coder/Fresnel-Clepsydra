@@ -555,5 +555,52 @@ kbd {
   100% { transform: scale(1); }
 }
 
+/* Responsive layout for laptop & mobile Chrome */
+@media (max-width: 900px) {
+  #hud {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 6px 10px;
+  }
+  .hud-center {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .stat-pill {
+    min-width: 58px;
+    padding: 3px 8px;
+  }
+  .main-menu {
+    padding-left: 24px;
+    justify-content: center;
+  }
+  .adventure-title {
+    font-size: 36px;
+  }
+  .adventure-title span {
+    font-size: 28px;
+  }
+}
+
+@media (max-width: 600px) {
+  #game-shell {
+    padding: 6px;
+    gap: 6px;
+  }
+  .brand h1 {
+    font-size: 12px;
+  }
+  .hud-btn {
+    padding: 5px 7px;
+    font-size: 11px;
+  }
+  .touch-btn {
+    width: 44px;
+    height: 44px;
+    font-size: 16px;
+  }
+}
+
 
 
