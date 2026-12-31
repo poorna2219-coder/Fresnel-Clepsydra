@@ -487,3 +487,52 @@ kbd {
   cursor: pointer;
 }
 
+/* Touch Controls */
+.touch-controls {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+  z-index: 8;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+
+.touch-left,
+.touch-right {
+  display: flex;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.touch-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+  background: rgba(10, 17, 29, 0.72);
+  color: var(--text-main);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  touch-action: none;
+  transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.touch-btn:active,
+.touch-btn.active {
+  transform: scale(0.93);
+  border-color: var(--cyan);
+  background: rgba(78, 242, 255, 0.2);
+  color: var(--cyan);
+}
+
+.touch-accent {
+  border-color: rgba(78, 242, 255, 0.45);
+  color: var(--cyan);
+}
+
+

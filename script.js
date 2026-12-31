@@ -197,7 +197,32 @@
   let draggingOptic = null;
   let dragOffset = { x: 0, y: 0 };
   let keys = {};
+  let touchInput = { left: false, right: false, jump: false };
   let lastTime = performance.now();
+
+  // Playable Character (Lighthouse Keeper)
+  const player = {
+    x: 170,
+    y: 580,
+    vx: 0,
+    vy: 0,
+    w: 26,
+    h: 42,
+    facing: 1,
+    grounded: false,
+    coyoteTimer: 0,
+    walkPhase: 0
+  };
+
+  function resetPlayer() {
+    player.x = 170;
+    player.y = 580;
+    player.vx = 0;
+    player.vy = 0;
+    player.facing = 1;
+    player.grounded = false;
+    player.coyoteTimer = 0;
+  }
 
   // Deep clone level
   function loadLevel(idx) {
@@ -217,6 +242,7 @@
     particles = [];
     selectedOptic = levelData.optics[0] || null;
     draggingOptic = null;
+    resetPlayer();
     levelSubtitle.textContent = levelData.name;
     updateHUD();
   }
@@ -438,10 +464,82 @@
   function update(dt) {
     if (gameState !== "playing") return;
 
-    // Keyboard rotation for selected optic
+    // Keyboard rotation for selected optic (Q / E)
     if (selectedOptic) {
-      if (keys["KeyQ"] || keys["ArrowLeft"]) selectedOptic.angle -= 1.8 * dt;
-      if (keys["KeyE"] || keys["ArrowRight"]) selectedOptic.angle += 1.8 * dt;
+      if (keys["KeyQ"]) selectedOptic.angle -= 1.8 * dt;
+      if (keys["KeyE"]) selectedOptic.angle += 1.8 * dt;
+    }
+
+    // Player movement, jump, gravity & collisions
+    const moveLeft = keys["KeyA"] || keys["ArrowLeft"] || touchInput.left;
+    const moveRight = keys["KeyD"] || keys["ArrowRight"] || touchInput.right;
+    const wantJump = keys["KeyW"] || keys["Space"] || keys["ArrowUp"] || touchInput.jump;
+
+    const accel = 1650;
+    const maxSpeed = 270;
+    if (moveLeft && !moveRight) {
+      player.vx = Math.max(-maxSpeed, player.vx - accel * dt);
+      player.facing = -1;
+    } else if (moveRight && !moveLeft) {
+      player.vx = Math.min(maxSpeed, player.vx + accel * dt);
+      player.facing = 1;
+    } else {
+      player.vx *= Math.pow(0.001, dt);
+      if (Math.abs(player.vx) < 4) player.vx = 0;
+    }
+
+    if (player.grounded) {
+      player.coyoteTimer = 0.1;
+    } else {
+      player.coyoteTimer = Math.max(0, player.coyoteTimer - dt);
+    }
+
+    if (wantJump && player.coyoteTimer > 0) {
+      player.vy = -470;
+      player.grounded = false;
+      player.coyoteTimer = 0;
+      sfx.playTone(340, 0.09, "sine", 0.05);
+    }
+
+    player.vy = Math.min(720, player.vy + 1150 * dt); // gravity
+
+    // Horizontal move + wall bounds
+    player.x += player.vx * dt;
+    player.x = Math.max(player.w / 2 + 8, Math.min(W - player.w / 2 - 8, player.x));
+
+    // Vertical move + platform/floor collision
+    const prevBottom = player.y + player.h / 2;
+    player.y += player.vy * dt;
+    player.grounded = false;
+
+    const floorY = 636;
+    if (player.y + player.h / 2 >= floorY) {
+      player.y = floorY - player.h / 2;
+      player.vy = 0;
+      player.grounded = true;
+    }
+
+    // Coastal vessel platforms (one-way from above)
+    if (player.vy >= 0) {
+      for (const v of levelData.vessels) {
+        const platLeft = v.x - v.w / 2 - 10;
+        const platRight = v.x + v.w / 2 + 10;
+        const platTop = v.y + v.h / 2 + 2;
+        if (
+          player.x + player.w / 2 > platLeft &&
+          player.x - player.w / 2 < platRight &&
+          prevBottom <= platTop + 6 &&
+          player.y + player.h / 2 >= platTop
+        ) {
+          player.y = platTop - player.h / 2;
+          player.vy = 0;
+          player.grounded = true;
+        }
+      }
+    }
+
+    if (Math.abs(player.vx) > 15 && player.grounded) {
+      player.walkPhase += dt * 12;
     }
 
     timeLeft -= dt;
@@ -872,6 +970,46 @@
       ctx.fill();
       ctx.restore();
     }
+
+    // Draw playable character (Lighthouse Keeper)
+    drawPlayer();
+  }
+
+  function drawPlayer() {
+    ctx.save();
+    ctx.translate(player.x, player.y);
+
+    const bob = player.grounded ? Math.sin(player.walkPhase) * 2 : 0;
+
+    // Cloak / body
+    ctx.fillStyle = "#1c2d45";
+    ctx.strokeStyle = "#d4a853";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-10, -10 + bob, 20, 26, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    // Head
+    ctx.fillStyle = "#f2d6b3";
+    ctx.beginPath();
+    ctx.arc(0, -16 + bob, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Brass keeper cap
+    ctx.fillStyle = "#d4a853";
+    ctx.fillRect(-8, -24 + bob, 16, 4);
+
+    // Handheld glowing lantern
+    const lx = player.facing * 14;
+    ctx.fillStyle = "#4ef2ff";
+    ctx.shadowColor = "#4ef2ff";
+    ctx.shadowBlur = 14;
+    ctx.beginPath();
+    ctx.arc(lx, 0 + bob, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
   }
 
   // Main loop
@@ -1064,17 +1202,71 @@
     }
   }, { passive: false });
 
+  function playerInteract() {
+    if (gameState !== "playing") return;
+    sfx.init();
+    // Find nearest optic within 95px and select + rotate it
+    let nearest = null;
+    let bestDist = 95;
+    for (const o of levelData.optics) {
+      const d = Math.hypot(o.x - player.x, o.y - player.y);
+      if (d < bestDist) {
+        bestDist = d;
+        nearest = o;
+      }
+    }
+    if (nearest) {
+      selectedOptic = nearest;
+      nearest.angle += 0.26;
+      spawnParticles(nearest.x, nearest.y, "#4ef2ff", 6);
+      sfx.playTone(660, 0.1, "triangle", 0.06);
+    }
+  }
+
   window.addEventListener("keydown", e => {
     keys[e.code] = true;
-    if (e.code === "KeyR") {
+    if (e.code === "KeyF" || e.code === "Enter") {
+      playerInteract();
+    } else if (e.code === "KeyR") {
       loadLevel(currentLevelIdx);
       gameState = "playing";
       overlay.classList.add("hidden");
     } else if (e.code === "KeyM") {
       sfx.muted = !sfx.muted;
-      btnSound.textContent = sfx.muted ? "🔇" : "🔊";
+      syncSoundButtons();
     }
   });
+
+  // Touch Controls wiring
+  function bindHoldButton(el, onDown, onUp) {
+    if (!el) return;
+    const start = e => {
+      e.preventDefault();
+      sfx.init();
+      el.classList.add("active");
+      onDown();
+    };
+    const end = e => {
+      e.preventDefault();
+      el.classList.remove("active");
+      onUp();
+    };
+    el.addEventListener("pointerdown", start);
+    el.addEventListener("pointerup", end);
+    el.addEventListener("pointercancel", end);
+    el.addEventListener("pointerleave", end);
+  }
+
+  bindHoldButton(document.getElementById("touch-left"), () => (touchInput.left = true), () => (touchInput.left = false));
+  bindHoldButton(document.getElementById("touch-right"), () => (touchInput.right = true), () => (touchInput.right = false));
+  bindHoldButton(document.getElementById("touch-jump"), () => (touchInput.jump = true), () => (touchInput.jump = false));
+  const touchInteractBtn = document.getElementById("touch-interact");
+  if (touchInteractBtn) {
+    touchInteractBtn.addEventListener("pointerdown", e => {
+      e.preventDefault();
+      playerInteract();
+    });
+  }
 
   window.addEventListener("keyup", e => {
     keys[e.code] = false;

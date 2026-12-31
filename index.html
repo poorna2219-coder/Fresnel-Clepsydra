@@ -46,6 +46,18 @@
     <main id="canvas-wrap">
       <canvas id="game-canvas" width="1100" height="660"></canvas>
 
+      <!-- Touch Controls -->
+      <div id="touch-controls" class="touch-controls" aria-label="Touch Controls">
+        <div class="touch-left">
+          <button id="touch-left" class="touch-btn" title="Move Left">◀</button>
+          <button id="touch-right" class="touch-btn" title="Move Right">▶</button>
+        </div>
+        <div class="touch-right">
+          <button id="touch-interact" class="touch-btn touch-accent" title="Interact (F)">◈</button>
+          <button id="touch-jump" class="touch-btn touch-accent" title="Jump (W / Space)">▲</button>
+        </div>
+      </div>
+
       <!-- Start / Level Complete / Game Over Overlay -->
       <div id="overlay" class="overlay hidden">
         <div class="overlay-card">
