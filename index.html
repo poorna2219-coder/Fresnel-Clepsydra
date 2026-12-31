@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fresnel Clepsydra</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <header id="hud">
+      <div class="hud-left">
+        <div class="brand">
+          <span class="brand-icon">◈</span>
+          <div>
+            <h1>FRESNEL CLEPSYDRA</h1>
+            <p id="level-subtitle">I. First Light</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="stat-pill">
+          <span class="stat-label">CHRONONS</span>
+          <span id="score-val" class="stat-value">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">VESSELS</span>
+          <span id="vessels-val" class="stat-value">0 / 1</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">TIME</span>
+          <span id="timer-val" class="stat-value">60s</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-prev-level" class="hud-btn" title="Previous Level">◀</button>
+        <button id="btn-reset" class="hud-btn" title="Reset Level (R)">↻ Reset</button>
+        <button id="btn-next-level" class="hud-btn" title="Next Level">▶</button>
+        <button id="btn-sound" class="hud-btn" title="Toggle Sound (M)">🔊</button>
+        <button id="btn-help" class="hud-btn" title="How to Play">?</button>
+      </div>
+    </header>
+
+    <main id="canvas-wrap">
+      <canvas id="game-canvas" width="1100" height="660"></canvas>
+
+      <!-- Start / Level Complete / Game Over Overlay -->
+      <div id="overlay" class="overlay">
+        <div class="overlay-card">
+          <div class="overlay-badge">OPTICAL WATER-CLOCK PUZZLE</div>
+          <h2 id="overlay-title">Fresnel Clepsydra</h2>
+          <p id="overlay-desc">
+            Guide luminous beams through <strong>Mirrors</strong> and <strong>Fresnel Lenses</strong> to energize falling water droplets and fill the Clepsydra vessels before time runs out.
+          </p>
+          <div class="controls-grid">
+            <div class="ctrl-item"><kbd>Drag</kbd> Move &amp; aim optics</div>
+            <div class="ctrl-item"><kbd>Scroll</kbd> or <kbd>Q / E</kbd> Rotate selected</div>
+            <div class="ctrl-item"><kbd>R</kbd> Reset level</div>
+            <div class="ctrl-item"><kbd>M</kbd> Mute audio</div>
+          </div>
+          <button id="overlay-action" class="primary-btn">Begin Calibration</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
