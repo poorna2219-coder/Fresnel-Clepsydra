@@ -208,30 +208,48 @@
     },
     {
       name: "V. Chromatic Clockwork",
-      timeLimit: 90,
+      timeLimit: 110,
+      hint: "The Ultimate Challenge: Combine Sea Fog, Rotating Prisms, Cascading Vessels, and the 6s Gate!",
+      fog: true,
+      fogFast: true,
+      hiddenTargets: true,
+      timedGate: 6,
+      targetLighthouse: { x: 995, y: 185 },
       emitters: [
         { x: 100, y: 150, angle: 0.15, color: "#4ef2ff" },
         { x: 100, y: 460, angle: -0.25, color: "#ffcf5c" }
       ],
       spouts: [
-        { x: 430, y: 55, rate: 0.6 },
-        { x: 670, y: 55, rate: 0.6 },
-        { x: 910, y: 55, rate: 0.6 }
+        { x: 410, y: 55, rate: 0.45 },
+        { x: 650, y: 55, rate: 0.45 },
+        { x: 890, y: 55, rate: 0.45 }
       ],
       vessels: [
-        { x: 430, y: 560, w: 84, h: 70, target: 100, drain: 2.1 },
-        { x: 670, y: 560, w: 84, h: 70, target: 100, drain: 2.1 },
-        { x: 910, y: 560, w: 84, h: 70, target: 100, drain: 2.1 }
+        { x: 410, y: 560, w: 84, h: 70, target: 110, drain: 2.2, linkedTo: 1 },
+        { x: 650, y: 560, w: 84, h: 70, target: 120, drain: 2.3, linkedTo: 2 },
+        { x: 890, y: 560, w: 84, h: 70, target: 110, drain: 2.2 }
       ],
       optics: [
-        { type: "splitter", x: 310, y: 200, angle: 0.6, len: 110, movable: true },
-        { type: "fresnel", x: 340, y: 400, angle: -0.2, len: 120, movable: true },
-        { type: "mirror", x: 560, y: 250, angle: 0.25, len: 110, movable: true },
-        { type: "mirror", x: 790, y: 310, angle: -0.6, len: 110, movable: true }
+        { type: "prism", x: 300, y: 200, angle: 0.15, len: 60, movable: true, autoRotate: 0.18 },
+        { type: "fresnel", x: 330, y: 400, angle: -0.2, len: 120, movable: true },
+        { type: "splitter", x: 530, y: 240, angle: 0.65, len: 110, movable: true },
+        { type: "mirror", x: 770, y: 260, angle: 0.68, len: 110, movable: true }
       ],
       walls: [
-        { x1: 550, y1: 400, x2: 550, y2: 640 }
-      ]
+        { x1: 530, y1: 400, x2: 530, y2: 640 },
+        { x1: 770, y1: 370, x2: 770, y2: 520 }
+      ],
+      movingPlatforms: [
+        { x: 310, y: 480, w: 100, h: 14, baseX: 310, baseY: 480, axis: "x", range: 60, speed: 1.5 },
+        { x: 770, y: 440, w: 95, h: 14, baseX: 770, baseY: 440, axis: "y", range: 45, speed: 1.7 }
+      ],
+      hazards: [
+        { x: 650, y: 310, r: 14, baseX: 650, baseY: 310, axis: "x", range: 70, speed: 2.0 }
+      ],
+      dangerZones: [
+        { x: 485, y: 622, w: 90, h: 18 }
+      ],
+      checkpoint: { x: 560, y: 595, reached: false }
     }
   ];
 
