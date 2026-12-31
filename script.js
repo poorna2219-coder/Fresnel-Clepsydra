@@ -869,6 +869,7 @@
             sfx.vesselFill();
             spawnParticles(d.x, v.y - v.h / 2, d.energized === 2 ? "#ffd86b" : "#4ef2ff", 7);
   } else {
+            v.fill = Math.min(v.target, v.fill + 3);
             spawnParticles(d.x, v.y - v.h / 2, "#3a5678", 3);
   }
           collected = true;
@@ -1821,7 +1822,7 @@
 
     // Check nearby water-drip siphon (spout)
     for (const sp of levelData.spouts) {
-      if (Math.hypot(sp.x - player.x, sp.y - player.y) < 95) {
+      if (Math.hypot(sp.x - player.x, sp.y - player.y) < 95 || Math.abs(sp.x - player.x) < 55) {
         sp.flowMode = (sp.flowMode + 1) % 3;
         spawnParticles(sp.x, sp.y, "#4ef2ff", 5);
         sfx.playTone(540 + sp.flowMode * 120, 0.09, "sine", 0.05);
