@@ -212,6 +212,7 @@
       hint: "FINAL STORM: Activate both Storm Relays (F) & fill all 3 vessels to restore the Main Beacon!",
       fog: true,
       fogFast: true,
+      fogUnpredictable: true,
       storm: true,
       hiddenTargets: true,
       timedGate: 6,
@@ -237,7 +238,7 @@
       optics: [
         { type: "prism", x: 300, y: 200, angle: 0.15, len: 60, movable: true, autoRotate: 0.18 },
         { type: "fresnel", x: 330, y: 400, angle: -0.2, len: 120, movable: true },
-        { type: "splitter", x: 530, y: 240, angle: 0.65, len: 110, movable: true },
+        { type: "prism", x: 530, y: 240, angle: -0.25, len: 60, movable: true, autoRotate: -0.15 },
         { type: "mirror", x: 770, y: 260, angle: 0.68, len: 110, movable: true }
       ],
       walls: [
@@ -324,6 +325,7 @@
       timedGate: src.timedGate || 0,
       fog: !!src.fog,
       fogFast: !!src.fogFast,
+      fogUnpredictable: !!src.fogUnpredictable,
       storm: !!src.storm,
       hiddenTargets: !!src.hiddenTargets,
       checkpoint: src.checkpoint ? { ...src.checkpoint } : null,
@@ -1422,10 +1424,13 @@
       ctx.restore();
     }
 
-    // Drifting Sea Fog (dynamic visibility, faster when fogFast is true)
+    // Drifting Sea Fog (dynamic visibility, faster/unpredictable in later levels)
     if (levelData.fog) {
       const speedMult = levelData.fogFast ? 1.85 : 1.0;
-      const fogAlpha = 0.24 + 0.28 * Math.sin(t * 0.7 * speedMult);
+      const fogWave = levelData.fogUnpredictable
+        ? 0.5 * Math.sin(t * 1.1) + 0.35 * Math.cos(t * 2.3)
+        : Math.sin(t * 0.7 * speedMult);
+      const fogAlpha = Math.max(0.08, Math.min(0.55, 0.28 + 0.24 * fogWave));
       ctx.save();
       for (let i = 0; i < 4; i++) {
         const fx = ((t * (22 + i * 9) * speedMult + i * 310) % (W + 320)) - 160;
