@@ -1842,9 +1842,11 @@
     overlay.classList.add("hidden");
   };
   btnNext.onclick = () => {
-    loadLevel(currentLevelIdx + 1);
-    gameState = "playing";
-    overlay.classList.add("hidden");
+    if (currentLevelIdx < unlockedLevel) {
+      loadLevel(currentLevelIdx + 1);
+      gameState = "playing";
+      overlay.classList.add("hidden");
+    }
   };
   btnReset.onclick = () => {
     loadLevel(currentLevelIdx);
