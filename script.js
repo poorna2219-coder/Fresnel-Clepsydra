@@ -246,7 +246,7 @@
       ],
       optics: [
         { type: "fresnel", x: 260, y: 360, angle: -0.4, len: 120, movable: true },
-        { type: "prism", x: 470, y: 220, angle: 0.1, len: 60, movable: true, autoRotate: 0.22 },
+        { type: "prism", x: 470, y: 220, angle: 0.1, len: 60, movable: true },
         { type: "splitter", x: 650, y: 220, angle: 0.65, len: 110, movable: true },
         { type: "mirror", x: 820, y: 220, angle: 0.7, len: 110, movable: true }
       ],
@@ -261,14 +261,14 @@
   },
     {
       name: "V. Chromatic Clockwork",
-      timeLimit: 110,
-      hint: "FINAL STORM: Activate both Storm Relays (F) & fill all 3 vessels to restore the Main Beacon!",
+      timeLimit: 120,
+      hint: "1. Open Pressure Valves (click/F)  •  2. Aim Prisms at all 3 vessels  •  3. Activate both Storm Relays!",
       fog: true,
-      fogFast: true,
-      fogUnpredictable: true,
+      fogFast: false,
+      fogUnpredictable: false,
       storm: true,
-      hiddenTargets: true,
-      timedGate: 6,
+      hiddenTargets: false,
+      timedGate: 8,
       targetLighthouse: { x: 995, y: 185 },
       relays: [
         { x: 250, y: 605, active: false },
@@ -284,14 +284,14 @@
         { x: 890, y: 55, rate: 0.45 }
       ],
       vessels: [
-        { x: 410, y: 560, w: 84, h: 70, target: 110, drain: 2.2, linkedTo: 1 },
-        { x: 650, y: 560, w: 84, h: 70, target: 120, drain: 2.3, linkedTo: 2 },
-        { x: 890, y: 560, w: 84, h: 70, target: 110, drain: 2.2 }
+        { x: 410, y: 560, w: 84, h: 70, target: 100, drain: 1.8, linkedTo: 1 },
+        { x: 650, y: 560, w: 84, h: 70, target: 110, drain: 1.9, linkedTo: 2 },
+        { x: 890, y: 560, w: 84, h: 70, target: 100, drain: 1.8 }
       ],
       optics: [
-        { type: "prism", x: 300, y: 200, angle: 0.15, len: 60, movable: true, autoRotate: 0.18 },
+        { type: "prism", x: 300, y: 200, angle: 0.15, len: 60, movable: true },
         { type: "fresnel", x: 330, y: 400, angle: -0.2, len: 120, movable: true },
-        { type: "prism", x: 530, y: 240, angle: -0.25, len: 60, movable: true, autoRotate: -0.15 },
+        { type: "prism", x: 530, y: 240, angle: -0.25, len: 60, movable: true },
         { type: "mirror", x: 770, y: 260, angle: 0.68, len: 110, movable: true }
       ],
       walls: [
@@ -371,7 +371,7 @@
       timeLimit: src.timeLimit,
       hint: src.hint || "",
       emitters: src.emitters.map(e => ({ ...e })),
-      spouts: src.spouts.map(s => ({ ...s, timer: Math.random() * 0.4, flowMode: 1 })), // 0=paused, 1=normal, 2=fast
+      spouts: src.spouts.map(s => ({ ...s, timer: Math.random() * 0.4, flowMode: 0 })), // 0=closed, 1=normal, 2=fast
       vessels: src.vessels.map(v => ({ ...v, fill: 0, illuminated: false })),
       optics: src.optics.map(o => ({ ...o })),
       walls: src.walls.map(w => ({ ...w })),
@@ -1192,11 +1192,15 @@
       ctx.fill();
       ctx.stroke();
 
-      // Valve indicator dot
+      // Valve indicator dot & flow label
       ctx.fillStyle = s.flowMode === 2 ? "#ffd86b" : s.flowMode === 1 ? "#4ef2ff" : "#475569";
       ctx.beginPath();
       ctx.arc(s.x, s.y - 4, 4, 0, Math.PI * 2);
       ctx.fill();
+
+      ctx.font = "bold 9px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(s.flowMode === 2 ? "FAST" : s.flowMode === 1 ? "FLOW" : "OFF", s.x, s.y - 22);
       ctx.restore();
   }
 
