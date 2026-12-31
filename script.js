@@ -8,9 +8,12 @@
 
   // HUD elements
   const levelSubtitle = document.getElementById("level-subtitle");
+  const levelNumVal = document.getElementById("level-num-val");
   const scoreVal = document.getElementById("score-val");
+  const livesVal = document.getElementById("lives-val");
   const vesselsVal = document.getElementById("vessels-val");
   const timerVal = document.getElementById("timer-val");
+  const btnPause = document.getElementById("btn-pause");
   const overlay = document.getElementById("overlay");
   const overlayTitle = document.getElementById("overlay-title");
   const overlayDesc = document.getElementById("overlay-desc");
@@ -498,6 +501,7 @@
   let unlockedLevel = 0;
   let levelStars = LEVELS.map(() => 0);
   let score = 0;
+  let lives = 3;
   let totalTimeSpent = 0;
   let transitionAlpha = 0;
   let timeLeft = 60;
@@ -610,6 +614,7 @@
     }
   };
     timeLeft = src.timeLimit;
+    lives = 3;
     droplets = [];
     particles = [];
     transitionAlpha = 1;
@@ -3541,7 +3546,26 @@
       transitionAlpha *= 0.88;
     }
   };
-  btnNext.onclick = () => {
+  function togglePause() {
+    if (gameState === "playing") {
+      gameState = "paused";
+      btnPause.textContent = "▶ Resume";
+      showOverlay(
+        "Game Paused",
+        "Take a breather. Your Clepsydra vessels and timers are safely held.",
+        "Resume",
+        () => {
+          gameState = "playing";
+          btnPause.textContent = "⏸ Pause";
+        }
+      );
+    } else if (gameState === "paused") {
+      overlay.classList.add("hidden");
+      gameState = "playing";
+      btnPause.textContent = "⏸ Pause";
+    }
+  }
+  btnPause.onclick = togglePause;
     if (currentLevelIdx < unlockedLevel) {
       loadLevel(currentLevelIdx + 1);
       gameState = "playing";

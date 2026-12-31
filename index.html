@@ -21,25 +21,34 @@
 
       <div class="hud-center">
         <div class="stat-pill">
-          <span class="stat-label">CHRONONS</span>
+          <span class="stat-label">LEVEL</span>
+          <span id="level-num-val" class="stat-value">1 / 5</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">SCORE</span>
           <span id="score-val" class="stat-value">0</span>
         </div>
         <div class="stat-pill">
-          <span class="stat-label">VESSELS</span>
-          <span id="vessels-val" class="stat-value">0 / 1</span>
+          <span class="stat-label">LIVES</span>
+          <span id="lives-val" class="stat-value">♥♥♥</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">OBJECTIVES</span>
+          <span id="vessels-val" class="stat-value">0 / 2</span>
         </div>
         <div class="stat-pill">
           <span class="stat-label">TIME</span>
-          <span id="timer-val" class="stat-value">60s</span>
+          <span id="timer-val" class="stat-value">75s</span>
         </div>
       </div>
 
       <div class="hud-right">
         <button id="btn-prev-level" class="hud-btn" title="Previous Level">◀</button>
+        <button id="btn-pause" class="hud-btn" title="Pause / Resume (P)">⏸ Pause</button>
         <button id="btn-reset" class="hud-btn" title="Reset Level (R)">↻ Reset</button>
         <button id="btn-next-level" class="hud-btn" title="Next Level">▶</button>
         <button id="btn-sound" class="hud-btn" title="Toggle Sound (M)">🔊</button>
-        <button id="btn-help" class="hud-btn" title="How to Play">?</button>
+        <button id="btn-help" class="hud-btn" title="Instructions">?</button>
       </div>
     </header>
 
